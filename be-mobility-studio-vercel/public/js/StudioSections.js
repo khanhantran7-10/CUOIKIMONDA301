@@ -1,5 +1,12 @@
 import { h, fmtInt, fmtDec, fmtPct, fmtPointDiff, Icon } from './utils.js';
-import { calcPointDiff, calcErrorRate, calcCleanRetentionRate, checkRowReconciliation } from './metrics.js';
+import {
+  calcPointDiff,
+  calcErrorRate,
+  calcCleanRetentionRate,
+  checkRowReconciliation,
+  calcWapeImprovement,
+  checkWapeAcceptance,
+} from './metrics.js';
 import { EChartBox } from './EChartBox.js';
 
 const { useMemo, useState } = window.React;
@@ -799,76 +806,685 @@ export function SectionC({ catalog }) {
 }
 
 // ============================================================================
-// HẠNG MỤC D (BG4)
+// HẠNG MỤC D (BG4): 3 PHẦN — DỰ BÁO CẦU & CẢNH BÁO WAPE | KHÁCH HỦY & SHAP/PDP | QUY ĐỔI TÀI XẾ 7 NGÀY
 // ============================================================================
 export function SectionD({ catalog }) {
-  const models = catalog.bg4_forecast_models || [];
+  const [scopeKey, setScopeKey] = useState('ALL');
+  const [errTab, setErrTab] = useState('zone_type'); // 'zone_type' | 'rain' | 'event'
+  const [ctMode, setCtMode] = useState('2y'); // '2y' | 'q4'
+
+  const modelsRaw = catalog.bg4_forecast_models || [];
   const caPerf = catalog.bg4_cancel_perf || {};
+  const shapTop5 = catalog.bg4_shap_top5 || [];
+  const d4 = catalog.bg4_detail || {};
+  const scopes = d4.scopes || [];
+  const scopeSeries = d4.scope_series || {};
+  const activeScope = scopeSeries[scopeKey] || scopeSeries.ALL || {
+    label: 'Toàn TP.HCM (30 khu vực)',
+    wape_base1: 28.69,
+    wape_lgbm: 20.67,
+    q4_actual_20pct: 276563,
+    labels: [],
+    actual_100: [],
+    base1_100: [],
+    lgbm_100: [],
+  };
+
+  // Dynamic WAPE acceptance check via metrics.js (Single Source of Truth)
+  const scopeImpPct = calcWapeImprovement(activeScope.wape_lgbm, activeScope.wape_base1);
+  const scopeCheck = checkWapeAcceptance(activeScope.wape_lgbm, scopeImpPct, 25, 10);
+
+  // 4-model Before vs After comparison table
+  const base1Model = modelsRaw.find((m) => m.pred_col === 'pred_base1_lag7d');
+  const base1Wape = base1Model ? Number(base1Model.wape_pct) : 28.689;
+  const fourModels = useMemo(() => {
+    const picked = [
+      { stage: 'Trước (Baseline 1)', pred_col: 'pred_base1_lag7d', label: 'Cùng khung tuần trước' },
+      { stage: 'Trước (Baseline 2)', pred_col: 'pred_base2_roll4w', label: 'Trung bình 4 tuần cùng khung' },
+      { stage: 'Sau (Mô hình 1)', pred_col: 'pred_histgb', label: 'HistGradientBoosting (Poisson)' },
+      { stage: 'Sau (Mô hình 2 · Tốt nhất)', pred_col: 'pred_lgbm', label: 'LightGBM (Hồi quy L1)' },
+    ];
+    return picked.map((p) => {
+      const found = modelsRaw.find((m) => m.pred_col === p.pred_col) || { wape_pct: 0, mae: 0 };
+      const imp = calcWapeImprovement(found.wape_pct, base1Wape);
+      const chk = checkWapeAcceptance(found.wape_pct, imp, 25, 10);
+      return { ...p, wape_pct: found.wape_pct, mae: found.mae, imp, chk };
+    });
+  }, [modelsRaw, base1Wape]);
+
+  // 7-day 3-hour Before vs After ECharts Line Chart
+  const forecastLineOpt = useMemo(() => {
+    return {
+      tooltip: { trigger: 'axis' },
+      legend: {
+        top: 6,
+        left: 'center',
+        itemGap: 18,
+        textStyle: { fontSize: 11, fontWeight: 600, color: '#0F172A' },
+      },
+      grid: { top: 48, left: 66, right: 20, bottom: 52 },
+      xAxis: {
+        type: 'category',
+        data: activeScope.labels || [],
+        axisLabel: { fontSize: 10, color: '#475569', interval: 3, rotate: 22 },
+      },
+      yAxis: {
+        type: 'value',
+        name: 'Yêu cầu (100% ×5)',
+        nameLocation: 'middle',
+        nameGap: 50,
+        axisLabel: { fontSize: 10.5, color: '#475569' },
+      },
+      series: [
+        {
+          name: 'Cầu thực tế Q4/2025',
+          type: 'line',
+          smooth: 0.2,
+          symbol: 'none',
+          lineStyle: { width: 2.5, color: '#0F172A' },
+          data: activeScope.actual_100 || [],
+        },
+        {
+          name: 'Dự báo Baseline (Trước — Tuần trước)',
+          type: 'line',
+          smooth: 0.2,
+          symbol: 'none',
+          lineStyle: { width: 1.8, type: 'dashed', color: '#94A3B8' },
+          data: activeScope.base1_100 || [],
+        },
+        {
+          name: 'Dự báo LightGBM (Sau — Học máy)',
+          type: 'line',
+          smooth: 0.2,
+          symbol: 'none',
+          lineStyle: { width: 2.5, color: '#F59E0B' },
+          data: activeScope.lgbm_100 || [],
+        },
+      ],
+    };
+  }, [activeScope]);
+
+  // Error breakdown rows by selected tab
+  const errorRows = useMemo(() => {
+    if (errTab === 'rain') return d4.error_by_rain || [];
+    if (errTab === 'event') return d4.error_by_event || [];
+    return d4.error_by_zone_type || [];
+  }, [errTab, d4]);
+
+  // Cancellation ROC-AUC check
+  const aucVal = Number(caPerf.lightgbm_classifier?.test_auc_roc || 0.6388);
+  const aucPassed = aucVal >= 0.7;
+
+  // Interactive PDP ETA & PDP Surge ECharts
+  const pdpEtaOpt = useMemo(() => {
+    const pts = d4.pdp_eta || [];
+    return {
+      tooltip: {
+        trigger: 'axis',
+        valueFormatter: (v) => `${fmtDec(v, 2)}%`,
+      },
+      grid: { top: 44, left: 56, right: 20, bottom: 44 },
+      xAxis: {
+        type: 'category',
+        name: 'Thời gian chờ dự kiến (phút)',
+        nameLocation: 'middle',
+        nameGap: 26,
+        data: pts.map((p) => `${fmtDec(p.value, 1)}p`),
+        axisLabel: { fontSize: 10.5 },
+      },
+      yAxis: {
+        type: 'value',
+        name: 'Xác suất hủy (%)',
+        nameLocation: 'middle',
+        nameGap: 40,
+        axisLabel: { formatter: '{value}%', fontSize: 10.5 },
+      },
+      series: [
+        {
+          name: 'Xác suất khách hủy (PDP)',
+          type: 'line',
+          smooth: false,
+          symbolSize: 6,
+          lineStyle: { width: 2.8, color: '#0F172A' },
+          itemStyle: { color: '#0F172A' },
+          areaStyle: { color: 'rgba(15, 23, 42, 0.08)' },
+          markLine: {
+            silent: true,
+            symbol: 'none',
+            lineStyle: { type: 'dashed', color: '#DC2626', width: 2 },
+            label: { formatter: 'Ngưỡng gãy > 8,0p (+9,9 đ%)', color: '#DC2626', fontWeight: 600, fontSize: 10.5, position: 'insideEndTop' },
+            data: [{ xAxis: '8,0p' }],
+          },
+          data: pts.map((p) => p.mean_cancel_prob_pct),
+        },
+      ],
+    };
+  }, [d4]);
+
+  const pdpSurgeOpt = useMemo(() => {
+    const pts = d4.pdp_surge || [];
+    return {
+      tooltip: {
+        trigger: 'axis',
+        valueFormatter: (v) => `${fmtDec(v, 2)}%`,
+      },
+      grid: { top: 44, left: 56, right: 20, bottom: 44 },
+      xAxis: {
+        type: 'category',
+        name: 'Hệ số giá động (Surge)',
+        nameLocation: 'middle',
+        nameGap: 26,
+        data: pts.map((p) => `${fmtDec(p.value, 1)}×`),
+        axisLabel: { fontSize: 10.5 },
+      },
+      yAxis: {
+        type: 'value',
+        name: 'Xác suất hủy (%)',
+        nameLocation: 'middle',
+        nameGap: 40,
+        axisLabel: { formatter: '{value}%', fontSize: 10.5 },
+      },
+      series: [
+        {
+          name: 'Xác suất khách hủy (PDP)',
+          type: 'line',
+          smooth: false,
+          symbolSize: 6,
+          lineStyle: { width: 2.8, color: '#D97706' },
+          itemStyle: { color: '#D97706' },
+          areaStyle: { color: 'rgba(245, 158, 11, 0.12)' },
+          markLine: {
+            silent: true,
+            symbol: 'none',
+            lineStyle: { type: 'dashed', color: '#DC2626', width: 2 },
+            label: { formatter: 'Ngưỡng gãy > 1,5× (+7,8 đ%)', color: '#DC2626', fontWeight: 600, fontSize: 10.5, position: 'insideEndTop' },
+            data: [{ xAxis: '1,5×' }],
+          },
+          data: pts.map((p) => p.mean_cancel_prob_pct),
+        },
+      ],
+    };
+  }, [d4]);
+
+  // Independent Cross-tab ETA x Surge matrix
+  const ctMatrix = useMemo(() => {
+    const raw = d4.crosstab_eta_surge || [];
+    const etaBins = ['< 3 phút', '3–5 phút', '5–7 phút', '7–9 phút', '9–12 phút', '≥ 12 phút'];
+    const surgeBins = ['1.0x (Thường)', '1.1–1.2x', '1.3–1.4x', '1.5–1.7x', '≥ 1.8x'];
+    const lookup = {};
+    for (const r of raw) {
+      lookup[`${r.eta_bin}|${r.surge_bin}`] = r;
+    }
+    return { etaBins, surgeBins, lookup };
+  }, [d4]);
+
+  const planSummary = d4.dispatch_7d_summary || {};
+  const top15Slots = planSummary.top15_priority_slots || [];
+  const bucketText = { B0: '00h–03h', B1: '03h–06h', B2: '06h–09h', B3: '09h–12h', B4: '12h–15h', B5: '15h–18h', B6: '18h–21h', B7: '21h–24h' };
 
   return h(
     'div',
-    { className: 'space-y-5' },
+    { className: 'space-y-6' },
     h(SectionHeader, {
       code: 'Hạng mục D · BG4',
-      title: 'Mô hình Dự báo Nhu cầu (WAPE 20,7%) & Phân loại Khách hủy (SHAP/PDP)',
-      desc: 'Đánh giá độc lập 1 lần duy nhất trên tập khóa Quý 4/2025 (0% rò rỉ thời gian & 0% rò rỉ biến hậu kỳ).',
+      title: 'Mô hình Dự báo Cầu (Q2, Q8), Xác suất Khách hủy (Q4) & Quy đổi Tài xế 7 Ngày',
+      desc: 'Đánh giá độc lập 1 lần duy nhất trên tập khóa Quý 4/2025 (22.080 ô dự báo · 266.237 chuyến ghép nối · 0% rò rỉ dữ liệu).',
       docFile: 'BG4_Mo_hinh_Du_bao_va_Huy_chuyen.md',
     }),
+
+    // =========================================================================
+    // PHẦN 1: SO SÁNH TRƯỚC VS. SAU DỰ BÁO & HỆ THỐNG CẢNH BÁO WAPE NỔI BẬT
+    // =========================================================================
     h(
       'div',
-      { className: 'grid grid-cols-1 lg:grid-cols-12 gap-5' },
+      { className: 'space-y-4' },
+      // Prominent Dynamic WAPE Threshold Banner
       h(
         'div',
-        { className: 'lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
-        h('h3', { className: 'text-sm font-extrabold text-[#0F172A] mb-3' }, 'So sánh 5 mô hình Dự báo Nhu cầu (Tập khóa Quý 4/2025 · 22.080 ô)'),
+        {
+          className: scopeCheck.passed
+            ? 'rounded-2xl p-4 sm:p-5 bg-emerald-50 border-l-4 border-emerald-500 border border-emerald-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4'
+            : 'rounded-2xl p-4 sm:p-5 bg-red-50 border-l-4 border-red-600 border border-red-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4',
+        },
+        h(
+          'div',
+          { className: 'flex items-start gap-3.5' },
+          h(
+            'div',
+            {
+              className: scopeCheck.passed
+                ? 'w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs'
+                : 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-xs animate-pulse',
+            },
+            scopeCheck.passed ? h(Icon, { name: 'check', className: 'w-5 h-5' }) : h('span', { className: 'text-lg font-bold' }, '!')
+          ),
+          h(
+            'div',
+            null,
+            h(
+              'div',
+              { className: `text-sm sm:text-base font-bold ${scopeCheck.passed ? 'text-emerald-900' : 'text-red-800'}` },
+              scopeCheck.passed
+                ? `ĐẠT NGƯỠNG NGHIỆM THU (WAPE ≤ 25% & Vượt Baseline ≥ 10%) — ${activeScope.label}`
+                : `CẢNH BÁO: WAPE vượt ngưỡng 25% tại ${activeScope.label} — Cần điều chỉnh tham số hoặc bổ sung lực lượng dự phòng!`
+            ),
+            h(
+              'p',
+              { className: `text-xs sm:text-sm mt-1 leading-relaxed ${scopeCheck.passed ? 'text-emerald-800' : 'text-red-700'}` },
+              `LightGBM trên Quý 4/2025 đạt WAPE `,
+              h('strong', { className: 'tabular-nums' }, fmtPct(activeScope.wape_lgbm, 2)),
+              ` (Baseline tuần trước: `,
+              h('strong', { className: 'tabular-nums' }, fmtPct(activeScope.wape_base1, 2)),
+              ` → cải thiện tương đối `,
+              h('strong', { className: 'tabular-nums' }, `+${fmtDec(scopeImpPct, 2)}%`),
+              `). Chọn bộ lọc khu vực bên dưới để kiểm tra cảnh báo động theo từng vùng.`
+            )
+          )
+        ),
+        h(
+          'div',
+          { className: 'flex items-center gap-2 shrink-0' },
+          h(
+            'select',
+            {
+              value: scopeKey,
+              onChange: (e) => setScopeKey(e.target.value),
+              className: 'px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#FFC400]',
+            },
+            scopes.map((sc) => h('option', { key: sc.id, value: sc.id }, sc.label))
+          )
+        )
+      ),
+
+      // 4-Model Direct Comparison Table (Trước vs. Sau)
+      h(
+        'div',
+        { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
+        h(
+          'div',
+          { className: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
+          h('h3', { className: 'text-sm font-bold text-[#0F172A]' }, '1.1. Bảng So sánh Trực diện 4 Mô hình (Trước vs. Sau · Tập khóa Quý 4/2025)'),
+          h('span', { className: 'text-xs text-slate-500' }, 'Kiểm định trượt Rolling Origin 2024–Q3/2025 · Kiểm tra 1 lần trên Q4/2025 (22.080 ô)')
+        ),
         h(
           'div',
           { className: 'overflow-x-auto' },
           h(
             'table',
-            { className: 'w-full min-w-[540px] text-xs text-left border-collapse' },
-            h('thead', { className: 'bg-slate-50 text-slate-600 border-b border-slate-200' }, h('tr', null, h('th', { className: 'py-2.5 px-3 whitespace-nowrap' }, 'Mô hình'), h('th', { className: 'py-2.5 px-3 text-right whitespace-nowrap' }, 'Sai lệch WAPE'), h('th', { className: 'py-2.5 px-3 text-right whitespace-nowrap' }, 'Cải thiện vs Tuần trước'))),
+            { className: 'w-full min-w-[760px] font-sans text-sm text-left border-collapse' },
+            h(
+              'thead',
+              { className: 'bg-[#0F172A] text-white' },
+              h(
+                'tr',
+                null,
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Giai đoạn'),
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Mô hình'),
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'WAPE Q4/2025 (%)'),
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Cải thiện vs. Tuần trước (%)'),
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-center whitespace-nowrap' }, 'Trạng thái ngưỡng')
+              )
+            ),
             h(
               'tbody',
               { className: 'divide-y divide-slate-100' },
-              models.map((m, idx) =>
+              fourModels.map((m, idx) => {
+                const isBest = idx === fourModels.length - 1;
+                return h(
+                  'tr',
+                  { key: m.pred_col, className: isBest ? 'bg-amber-50/70' : !m.chk.wapeOk ? 'bg-red-50/40' : 'hover:bg-slate-50' },
+                  h('td', { className: 'py-2.5 px-3 text-sm font-medium text-slate-800 whitespace-nowrap' }, m.stage),
+                  h('td', { className: 'py-2.5 px-3 text-sm font-normal text-slate-800 whitespace-nowrap' }, m.label),
+                  h('td', { className: `py-2.5 px-3 text-right text-sm font-semibold tabular-nums whitespace-nowrap ${m.chk.wapeOk ? 'text-slate-800' : 'text-red-600'}` }, fmtPct(m.wape_pct, 2)),
+                  h('td', { className: `py-2.5 px-3 text-right text-sm font-medium tabular-nums whitespace-nowrap ${m.imp >= 10 ? 'text-emerald-700' : 'text-slate-500'}` }, m.imp === 0 ? '0,00% (Gốc)' : `+${fmtDec(m.imp, 2)}%`),
+                  h(
+                    'td',
+                    { className: 'py-2.5 px-3 text-center whitespace-nowrap' },
+                    m.chk.passed
+                      ? h('span', { className: 'inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium whitespace-nowrap' }, 'Đạt chuẩn ✓')
+                      : h('span', { className: 'inline-block px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-medium whitespace-nowrap' }, 'Cảnh báo > 25%')
+                  )
+                );
+              })
+            )
+          )
+        )
+      ),
+
+      // Interactive 7-day Forecast Chart (Actual vs Baseline vs ML)
+      h(
+        'div',
+        { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-3' },
+        h(
+          'div',
+          { className: 'flex flex-wrap items-center justify-between gap-2' },
+          h(
+            'div',
+            null,
+            h('h3', { className: 'text-sm font-bold text-[#0F172A]' }, `1.2. Đối chiếu Trước vs. Sau theo khung 3 giờ (01/10 – 07/10/2025) — ${activeScope.label}`),
+            h('p', { className: 'text-xs text-slate-500 mt-0.5' }, 'Nét đứt xám: Baseline 1 (Trước) · Nét liền Vàng Be: LightGBM (Sau) · Nét liền Navy: Cầu thực tế 100% (×5).')
+          ),
+          h(
+            'div',
+            { className: 'flex items-center gap-2 text-xs tabular-nums' },
+            h('span', { className: 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium whitespace-nowrap' }, `Baseline 1: ${fmtPct(activeScope.wape_base1, 2)}`),
+            h('span', { className: `px-2.5 py-1 rounded-lg font-semibold whitespace-nowrap ${scopeCheck.wapeOk ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'}` }, `LightGBM: ${fmtPct(activeScope.wape_lgbm, 2)}`)
+          )
+        ),
+        h(EChartBox, { option: forecastLineOpt, height: 300 })
+      ),
+
+      // Error Breakdown Table with WAPE > 25% Red Alert Highlighting
+      h(
+        'div',
+        { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-3.5' },
+        h(
+          'div',
+          { className: 'flex flex-wrap items-center justify-between gap-2' },
+          h(
+            'div',
+            null,
+            h('h3', { className: 'text-sm font-bold text-[#0F172A]' }, '1.3. Phân tích Sai số WAPE theo Nhóm & Cảnh báo vùng sai lệch > 25%'),
+            h('p', { className: 'text-xs text-slate-500 mt-0.5' }, 'Tự động đánh dấu đỏ mọi phân khúc vượt ngưỡng WAPE 25% để ưu tiên bổ sung lực lượng dự phòng.')
+          ),
+          h(
+            'div',
+            { className: 'inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold gap-1' },
+            [
+              ['zone_type', 'Loại khu vực'],
+              ['rain', 'Mưa vs. Khô'],
+              ['event', 'Sự kiện vs. Ngày thường'],
+            ].map(([k, lbl]) =>
+              h(
+                'button',
+                {
+                  key: k,
+                  type: 'button',
+                  onClick: () => setErrTab(k),
+                  className: `px-3 py-1.5 rounded-lg whitespace-nowrap transition-all ${errTab === k ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600 hover:text-[#0F172A]'}`,
+                },
+                lbl
+              )
+            )
+          )
+        ),
+        h(
+          'div',
+          { className: 'overflow-x-auto' },
+          h(
+            'table',
+            { className: 'w-full min-w-[760px] font-sans text-sm text-left border-collapse' },
+            h(
+              'thead',
+              { className: 'bg-slate-100 text-slate-700 border-b border-slate-200' },
+              h(
+                'tr',
+                null,
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Nhóm phân tích'),
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Số ô Q4'),
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Cầu thực tế (20%)'),
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'WAPE Tuần trước'),
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'WAPE LightGBM'),
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Cải thiện (%)'),
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-center whitespace-nowrap' }, 'Cảnh báo ngưỡng')
+              )
+            ),
+            h(
+              'tbody',
+              { className: 'divide-y divide-slate-100' },
+              errorRows.map((row) => {
+                const imp = calcWapeImprovement(row.wape_lgbm, row.wape_base1);
+                const over = Number(row.wape_lgbm) > 25;
+                return h(
+                  'tr',
+                  { key: row.group, className: over ? 'bg-red-50' : 'hover:bg-slate-50' },
+                  h('td', { className: 'py-2.5 px-3 text-sm font-medium text-slate-800 whitespace-nowrap' }, row.group),
+                  h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-600 tabular-nums whitespace-nowrap' }, fmtInt(row.n_cells)),
+                  h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-700 tabular-nums whitespace-nowrap' }, fmtInt(row.total_actual_req)),
+                  h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-600 tabular-nums whitespace-nowrap' }, fmtPct(row.wape_base1, 2)),
+                  h('td', { className: `py-2.5 px-3 text-right text-sm font-semibold tabular-nums whitespace-nowrap ${over ? 'text-red-600' : 'text-slate-800'}` }, fmtPct(row.wape_lgbm, 2)),
+                  h('td', { className: 'py-2.5 px-3 text-right text-sm font-medium text-emerald-700 tabular-nums whitespace-nowrap' }, `+${fmtDec(imp, 2)}%`),
+                  h(
+                    'td',
+                    { className: 'py-2.5 px-3 text-center whitespace-nowrap' },
+                    over
+                      ? h('span', { className: 'inline-block px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-semibold whitespace-nowrap' }, 'Cảnh báo > 25%')
+                      : h('span', { className: 'inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium whitespace-nowrap' }, 'Đạt ≤ 25% ✓')
+                  )
+                );
+              })
+            )
+          )
+        ),
+        h(
+          'div',
+          { className: 'rounded-xl p-3.5 bg-red-50/70 border border-red-200 text-xs sm:text-sm text-red-900 leading-relaxed' },
+          h('strong', null, 'Nơi mô hình sai nhiều nhất: '),
+          'Nhóm ',
+          h('strong', null, 'Ven ngoại thành (WAPE 40,18%)'),
+          ' và khung đêm khuya ',
+          h('strong', null, 'B0–B1 (52,4%–55,1%)'),
+          ' do số yêu cầu nền mỗi ô nhỏ (chỉ 1–3 chuyến/ô, lệch 1 chuyến đã tạo sai số > 30%), cùng ',
+          h('strong', null, 'Khung tan sự kiện (WAPE 30,28%)'),
+          ' do dòng khách tan đột biến theo giờ kết thúc thực tế → cần bổ sung dự phòng thủ công (Human-in-the-loop BG8).'
+        )
+      )
+    ),
+
+    // =========================================================================
+    // PHẦN 2: MÔ HÌNH XÁC SUẤT KHÁCH HỦY & KIỂM CHỨNG ĐỘC LẬP (Q4)
+    // =========================================================================
+    h(
+      'div',
+      { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-5' },
+      h(
+        'div',
+        { className: 'flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200' },
+        h(
+          'div',
+          { className: 'space-y-1.5' },
+          h('h3', { className: 'text-sm sm:text-base font-bold text-[#0F172A]' }, '2. Mô hình Xác suất Khách hủy (Q4) & Kiểm chứng Độc lập Tác động Chờ đón – Hệ số giá'),
+          h(
+            'div',
+            { className: 'inline-flex flex-wrap items-center gap-2 text-xs' },
+            h('span', { className: 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium' }, '✓ Chỉ dùng 26 biến tại thời điểm đặt xe — 0% rò rỉ dữ liệu hậu kỳ (actual_pickup_min, trip_rating)'),
+            h('span', { className: 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium' }, 'Tập test Quý 4/2025: 266.237 chuyến đã ghép')
+          )
+        ),
+        // Prominent ROC-AUC KPI Card with Honest Red/Green Badge
+        h(
+          'div',
+          { className: `rounded-2xl px-4 py-3 border shrink-0 flex items-center gap-4 ${aucPassed ? 'bg-emerald-50 border-emerald-300' : 'bg-red-50/70 border-red-200'}` },
+          h(
+            'div',
+            null,
+            h('div', { className: 'text-[11px] font-semibold uppercase text-slate-600' }, 'ROC-AUC Quý 4/2025'),
+            h('div', { className: 'text-2xl font-bold text-[#0F172A] tabular-nums' }, fmtDec(aucVal, 4))
+          ),
+          h(
+            'div',
+            { className: 'space-y-1' },
+            h(
+              'span',
+              { className: `inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${aucPassed ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}` },
+              aucPassed ? 'Đạt ≥ 0,70 ✓' : 'Dưới 0,70 (Trung thực)'
+            ),
+            h('div', { className: 'text-[11px] text-slate-600 max-w-[210px] leading-snug' }, 'Đạt 99,6% trần Bayes Oracle (0,6451) do 94% chuyến ở vùng hủy nền')
+          )
+        )
+      ),
+
+      // SHAP Top 5 Summary Pills
+      h(
+        'div',
+        { className: 'grid grid-cols-2 sm:grid-cols-5 gap-2.5' },
+        shapTop5.map((s, idx) =>
+          h(
+            'div',
+            { key: s.feature, className: `rounded-xl p-3 border ${idx < 2 ? 'bg-amber-50/60 border-amber-200' : 'bg-slate-50 border-slate-200'}` },
+            h('div', { className: 'text-[11px] font-medium text-slate-500' }, `SHAP #${idx + 1}`),
+            h('div', { className: 'text-xs font-semibold text-slate-800 mt-0.5 truncate' }, s.feature === 'pickup_eta_min' ? 'Thời gian đón (ETA)' : s.feature === 'surge_multiplier' ? 'Hệ số giá (Surge)' : s.feature === 'area_km2' ? 'Diện tích khu vực' : s.feature === 'pickup_zone' ? 'Khu vực đón' : 'Quãng đường dự kiến'),
+            h('div', { className: 'text-lg font-bold text-[#0F172A] tabular-nums mt-0.5' }, fmtPct(s.share_pct, 1))
+          )
+        )
+      ),
+
+      // Interactive PDP Charts for ETA & Surge Breakpoints
+      h(
+        'div',
+        { className: 'grid grid-cols-1 lg:grid-cols-2 gap-5' },
+        h(
+          'div',
+          { className: 'rounded-xl p-4 bg-slate-50/60 border border-slate-200 space-y-1.5' },
+          h('div', { className: 'text-sm font-semibold text-slate-800' }, 'Tác động riêng của Thời gian đón (ETA) — Ngưỡng gãy > 8,0 phút'),
+          h('div', { className: 'text-xs text-slate-500' }, 'Xác suất hủy tăng vọt từ 9,19% (8p) lên 19,12% (9p) → bước nhảy +9,93 điểm %.'),
+          h(EChartBox, { option: pdpEtaOpt, height: 250 })
+        ),
+        h(
+          'div',
+          { className: 'rounded-xl p-4 bg-slate-50/60 border border-slate-200 space-y-1.5' },
+          h('div', { className: 'text-sm font-semibold text-slate-800' }, 'Tác động riêng của Hệ số giá (Surge) — Ngưỡng gãy > 1,5 lần'),
+          h('div', { className: 'text-xs text-slate-500' }, 'Xác suất hủy tăng vọt từ 8,57% (1,5×) lên 16,39% (1,6×) → bước nhảy +7,83 điểm %.'),
+          h(EChartBox, { option: pdpSurgeOpt, height: 250 })
+        )
+      ),
+
+      // Independent Cross-Tab Verification Table (ETA x Surge)
+      h(
+        'div',
+        { className: 'space-y-2.5' },
+        h(
+          'div',
+          { className: 'flex flex-wrap items-center justify-between gap-2' },
+          h(
+            'div',
+            null,
+            h('h4', { className: 'text-sm font-semibold text-[#0F172A]' }, 'Bảng chéo Kiểm chứng Độc lập (Tỷ lệ khách hủy % theo Hệ số giá trong CÙNG nhóm Thời gian đón)'),
+            h('p', { className: 'text-xs text-slate-500 mt-0.5' }, 'Bác bỏ nhiễu tương quan đơn biến: ngay cả khi thời gian chờ cố định ở 3–5 phút, tăng giá ≥ 1,5× vẫn làm tỷ lệ khách hủy tăng gấp 2–3 lần.')
+          ),
+          h(
+            'div',
+            { className: 'inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold gap-1' },
+            [
+              ['2y', 'Toàn kỳ 2024–2025 (cỡ mẫu lớn)'],
+              ['q4', 'Riêng Quý 4/2025 (tập test)'],
+            ].map(([k, lbl]) =>
+              h('button', { key: k, type: 'button', onClick: () => setCtMode(k), className: `px-2.5 py-1 rounded-lg whitespace-nowrap ${ctMode === k ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}` }, lbl)
+            )
+          )
+        ),
+        h(
+          'div',
+          { className: 'overflow-x-auto' },
+          h(
+            'table',
+            { className: 'w-full min-w-[680px] font-sans text-sm text-left border-collapse' },
+            h(
+              'thead',
+              { className: 'bg-[#0F172A] text-white' },
+              h(
+                'tr',
+                null,
+                h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Nhóm Thời gian đón (ETA)'),
+                ctMatrix.surgeBins.map((sb) => h('th', { key: sb, className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, sb))
+              )
+            ),
+            h(
+              'tbody',
+              { className: 'divide-y divide-slate-100' },
+              ctMatrix.etaBins.map((eb) =>
                 h(
                   'tr',
-                  { key: m.model, className: idx === models.length - 1 ? 'bg-amber-50/70 font-bold' : 'hover:bg-slate-50' },
-                  h('td', { className: 'py-2.5 px-3 text-[#0F172A] whitespace-nowrap' }, m.model),
-                  h('td', { className: 'py-2.5 px-3 text-right tabular-nums whitespace-nowrap font-bold' }, fmtPct(m.wape_pct, 2)),
-                  h('td', { className: 'py-2.5 px-3 text-right tabular-nums whitespace-nowrap text-emerald-700 font-bold' }, `+${fmtDec(m.rel_improvement_vs_base1_pct, 2)}%`)
+                  { key: eb, className: 'hover:bg-slate-50' },
+                  h('td', { className: 'py-2.5 px-3 text-sm font-medium text-slate-800 whitespace-nowrap' }, eb),
+                  ctMatrix.surgeBins.map((sb) => {
+                    const cell = ctMatrix.lookup[`${eb}|${sb}`];
+                    const val = cell ? (ctMode === '2y' ? cell.rcr_all_2y_pct : cell.rcr_q4_pct) : null;
+                    const nVal = cell ? (ctMode === '2y' ? cell.n_all_2y : cell.n_q4) : 0;
+                    const high = val !== null && val >= 20;
+                    const mid = val !== null && val >= 12 && val < 20;
+                    return h(
+                      'td',
+                      {
+                        key: sb,
+                        title: `Cỡ mẫu: ${fmtInt(nVal)} chuyến ghép`,
+                        className: `py-2.5 px-3 text-right text-sm tabular-nums whitespace-nowrap ${
+                          high ? 'bg-red-50 text-red-600 font-semibold' : mid ? 'bg-amber-50/70 text-amber-800 font-medium' : 'text-slate-700 font-normal'
+                        }`,
+                      },
+                      val === null ? '—' : fmtPct(val, 2)
+                    );
+                  })
                 )
               )
             )
           )
         )
+      )
+    ),
+
+    // =========================================================================
+    // PHẦN 3: QUY ĐỔI DỰ BÁO CẦU → BẢNG SỐ TÀI XẾ CẦN BỔ SUNG 7 NGÀY ĐẦU Q4/2025
+    // =========================================================================
+    h(
+      'div',
+      { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4' },
+      h(
+        'div',
+        { className: 'flex flex-wrap items-center justify-between gap-2' },
+        h(
+          'div',
+          null,
+          h('h3', { className: 'text-sm sm:text-base font-bold text-[#0F172A]' }, '3. Quy đổi Dự báo Cầu → Bảng Số Tài xế Cần Bổ sung (7 Ngày đầu Quý 4/2025)'),
+          h('p', { className: 'text-xs text-slate-500 mt-0.5' }, 'Công thức: Cầu 100% = Dự báo LightGBM × 5 (mẫu 20%) · TX cần = ceil((Cầu 100% × 90% mục tiêu) / (Năng suất × 3 giờ)) · Bổ sung = max(0, TX cần − TX nền).')
+        ),
+        h(
+          'div',
+          { className: 'flex flex-wrap gap-2 text-xs tabular-nums' },
+          h('span', { className: 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium whitespace-nowrap' }, `${fmtInt(planSummary.total_slots || 1680)} ô dự báo 7 ngày`),
+          h('span', { className: 'px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-semibold whitespace-nowrap' }, `${fmtInt(planSummary.slots_needing_extra_drivers || 442)} ô thiếu xe · +${fmtInt(planSummary.total_extra_driver_slots || 1839)} lượt TX`)
+        )
       ),
       h(
         'div',
-        { className: 'lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-3' },
-        h('h3', { className: 'text-sm font-extrabold text-[#0F172A]' }, 'Mô hình Khách hủy sạch rò rỉ (Quý 4/2025)'),
+        { className: 'overflow-x-auto' },
         h(
-          'div',
-          { className: 'grid grid-cols-2 gap-3' },
-          h('div', { className: 'p-3 rounded-xl bg-slate-50 border border-slate-200' }, h('div', { className: 'text-[10.5px] font-bold text-slate-500' }, 'LightGBM AUC Test'), h('div', { className: 'text-xl font-extrabold text-[#0F172A] tabular-nums mt-0.5' }, fmtDec(caPerf.lightgbm_classifier?.test_auc_roc, 4)), h('div', { className: 'text-[10.5px] text-amber-700 font-semibold mt-0.5' }, '99,6% trần Bayes Oracle (0,6476)')),
-          h('div', { className: 'p-3 rounded-xl bg-red-50 border border-red-200' }, h('div', { className: 'text-[10.5px] font-bold text-red-700' }, '2 Ngưỡng hủy mạnh'), h('div', { className: 'text-sm font-extrabold text-[#0F172A] mt-1' }, 'Chờ đón > 8 phút'), h('div', { className: 'text-sm font-extrabold text-[#0F172A]' }, 'Hệ số giá > 1,5 lần'))
-        ),
-        h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, 'Đã loại bỏ 100% biến hậu kỳ (thời gian đón thực tế, đánh giá chuyến) để đảm bảo không gian lận rò rỉ dữ liệu. Bảng chéo kiểm chứng độc lập xác nhận giá cao làm tăng khách hủy trong mọi nhóm thời gian chờ.')
-      )
-    ),
-    h(
-      'div',
-      { className: 'grid grid-cols-1 lg:grid-cols-2 gap-5' },
-      [
-        ['charts/step4/01_forecast_wape_comparison.png', 'Biểu đồ BG4.1 — So sánh sai lệch WAPE giữa 5 mô hình trên Quý 4/2025'],
-        ['charts/step4/04_pdp_eta_and_surge_thresholds.png', 'Biểu đồ BG4.2 — Ngưỡng gãy Thời gian chờ đón (> 8 phút) & Hệ số giá (> 1,5 lần)'],
-      ].map(([src, cap]) =>
-        h(
-          'div',
-          { key: src, className: 'bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs space-y-2' },
-          h('div', { className: 'text-xs font-bold text-[#0F172A]' }, cap),
-          h('img', { src: `/docs-assets/${src}`, alt: cap, className: 'w-full rounded-xl border border-slate-100', loading: 'lazy' })
+          'table',
+          { className: 'w-full min-w-[820px] font-sans text-sm text-left border-collapse' },
+          h(
+            'thead',
+            { className: 'bg-[#0F172A] text-white' },
+            h(
+              'tr',
+              null,
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Ngày'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Khung 3 giờ'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Khu vực ưu tiên'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Cầu dự báo (100% ×5)'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Năng suất (ch/h)'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'TX hiện có'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'TX cần có'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Cần bổ sung')
+            )
+          ),
+          h(
+            'tbody',
+            { className: 'divide-y divide-slate-100' },
+            top15Slots.slice(0, 10).map((s, idx) =>
+              h(
+                'tr',
+                { key: idx, className: 'hover:bg-slate-50' },
+                h('td', { className: 'py-2.5 px-3 text-sm font-medium text-slate-800 tabular-nums whitespace-nowrap' }, s.date),
+                h('td', { className: 'py-2.5 px-3 text-sm font-normal text-slate-600 whitespace-nowrap' }, `${bucketText[s.bucket_3h] || s.bucket_3h} (${s.bucket_3h})`),
+                h('td', { className: 'py-2.5 px-3 text-sm font-medium text-slate-800 whitespace-nowrap' }, `${s.zone_id} – ${s.zone_name}`),
+                h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-700 tabular-nums whitespace-nowrap' }, fmtDec(s.pred_demand_100pct, 1)),
+                h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-600 tabular-nums whitespace-nowrap' }, fmtDec(s.productivity_trips_per_hr, 2)),
+                h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-600 tabular-nums whitespace-nowrap' }, fmtDec(s.baseline_concurrent_drivers, 1)),
+                h('td', { className: 'py-2.5 px-3 text-right text-sm font-medium text-slate-800 tabular-nums whitespace-nowrap' }, fmtDec(s.required_concurrent_drivers, 1)),
+                h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold text-red-600 tabular-nums whitespace-nowrap' }, `+${fmtInt(s.additional_drivers_needed)} TX`)
+              )
+            )
+          )
         )
       )
     )

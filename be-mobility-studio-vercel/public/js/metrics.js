@@ -130,3 +130,29 @@ export function checkRowReconciliation(rawRows, cleanRows, removedRows) {
     removedPct: calcErrorRate(removed, raw),
   };
 }
+
+/**
+ * Mức cải thiện WAPE tương đối so với Baseline (%) = ((wapeBase - wapeModel) / wapeBase) * 100
+ */
+export function calcWapeImprovement(wapeModel, wapeBaseline) {
+  const base = toSafeNumber(wapeBaseline);
+  if (base <= 0) return 0;
+  return ((base - toSafeNumber(wapeModel)) / base) * 100;
+}
+
+/**
+ * Kiểm tra ngưỡng nghiệm thu dự báo BG4: WAPE <= 25% VÀ cải thiện vs Baseline >= 10%
+ */
+export function checkWapeAcceptance(wapePct, improvementPct, maxWape = 25, minImp = 10) {
+  const w = toSafeNumber(wapePct);
+  const imp = toSafeNumber(improvementPct);
+  const wapeOk = w > 0 && w <= maxWape;
+  const impOk = imp >= minImp;
+  return {
+    wapePct: w,
+    improvementPct: imp,
+    wapeOk,
+    impOk,
+    passed: wapeOk && impOk,
+  };
+}
