@@ -167,19 +167,19 @@ export function Page1Dispatch({
           borderColor: '#334155',
           textStyle: { color: '#F8FAFC', fontSize: 12 },
         },
-        legend: { top: 2, left: 'center', itemGap: 14, textStyle: { fontSize: 11, color: '#334155' } },
-        grid: { top: 62, left: 68, right: 20, bottom: 48 },
+        legend: { top: 2, left: 'center', itemGap: 18, textStyle: { fontSize: 13, color: '#334155' } },
+        grid: { top: 62, left: 74, right: 24, bottom: 64 },
         xAxis: {
           type: 'category',
           data: labels,
-          axisLabel: { fontSize: 10, color: '#475569', interval: Math.max(0, Math.floor(labels.length / 10)), rotate: 20 },
+          axisLabel: { fontSize: 12, color: '#334155', interval: Math.max(0, Math.floor(labels.length / 12)), rotate: -30 },
         },
         yAxis: {
           type: 'value',
           name: 'Số yêu cầu (quy đổi 100%)',
           nameLocation: 'middle',
-          nameGap: 52,
-          nameTextStyle: { fontSize: 11, fontWeight: 600, color: '#475569' },
+          nameGap: 56,
+          nameTextStyle: { fontSize: 12.5, fontWeight: 600, color: '#334155' },
           splitLine: { lineStyle: { color: '#E2E8F0', type: 'dashed' } },
         },
         series: [
@@ -189,7 +189,7 @@ export function Page1Dispatch({
             data: labels.map((l) => Math.round(bySlot.get(l).act)),
             smooth: 0.2,
             symbol: 'none',
-            lineStyle: { width: 2.5, color: COLORS.navy },
+            lineStyle: { width: 2.8, color: COLORS.navy },
             itemStyle: { color: COLORS.navy },
           },
           {
@@ -198,7 +198,7 @@ export function Page1Dispatch({
             data: labels.map((l) => Math.round(bySlot.get(l).pred)),
             smooth: 0.2,
             symbol: 'none',
-            lineStyle: { width: 2.4, color: COLORS.yellow },
+            lineStyle: { width: 2.8, color: COLORS.yellow },
             itemStyle: { color: COLORS.yellow },
             areaStyle: { color: 'rgba(255, 196, 0, 0.14)' },
           },
@@ -235,19 +235,19 @@ export function Page1Dispatch({
         borderColor: '#334155',
         textStyle: { color: '#F8FAFC', fontSize: 12 },
       },
-      legend: { top: 2, left: 'center', itemGap: 14, textStyle: { fontSize: 11, color: '#334155' } },
-      grid: { top: 62, left: 68, right: 20, bottom: 40 },
+      legend: { top: 2, left: 'center', itemGap: 18, textStyle: { fontSize: 13, color: '#334155' } },
+      grid: { top: 62, left: 74, right: 24, bottom: 56 },
       xAxis: {
         type: 'category',
         data: dates.map((d) => d.slice(5)),
-        axisLabel: { fontSize: 10, color: '#475569', interval: Math.max(0, Math.floor(dates.length / 9)) },
+        axisLabel: { fontSize: 12, color: '#334155', interval: Math.max(0, Math.floor(dates.length / 12)), rotate: -30 },
       },
       yAxis: {
         type: 'value',
         name: 'Số yêu cầu / ngày (100%)',
         nameLocation: 'middle',
-        nameGap: 52,
-        nameTextStyle: { fontSize: 11, fontWeight: 600, color: '#475569' },
+        nameGap: 56,
+        nameTextStyle: { fontSize: 12.5, fontWeight: 600, color: '#334155' },
         splitLine: { lineStyle: { color: '#E2E8F0', type: 'dashed' } },
       },
       series: [
@@ -257,7 +257,7 @@ export function Page1Dispatch({
           data: dates.map((d) => byDate.get(d).act),
           smooth: 0.15,
           symbol: 'none',
-          lineStyle: { width: 2.3, color: COLORS.navy },
+          lineStyle: { width: 2.8, color: COLORS.navy },
           itemStyle: { color: COLORS.navy },
         },
         {
@@ -266,7 +266,7 @@ export function Page1Dispatch({
           data: dates.map((d) => byDate.get(d).lgbm),
           smooth: 0.15,
           symbol: 'none',
-          lineStyle: { width: 2.2, color: COLORS.yellow },
+          lineStyle: { width: 2.8, color: COLORS.yellow },
           itemStyle: { color: COLORS.yellow },
         },
         {
@@ -275,7 +275,7 @@ export function Page1Dispatch({
           data: dates.map((d) => byDate.get(d).base1),
           smooth: 0.15,
           symbol: 'none',
-          lineStyle: { width: 1.4, type: 'dashed', color: '#94A3B8' },
+          lineStyle: { width: 2.0, type: 'dashed', color: '#94A3B8' },
           itemStyle: { color: '#94A3B8' },
         },
       ],
@@ -527,21 +527,21 @@ export function Page1Dispatch({
       )
     ),
 
-    // Row 3: Heatmap 30x24 + Forecast vs Actual + What-If Q8
+    // Row 3: Full-width Heatmap 30x24 + Full-width Forecast vs Actual + What-If Q8
     h(
       'div',
-      { className: 'grid grid-cols-1 xl:grid-cols-12 gap-6' },
+      { className: 'space-y-6' },
 
       h(
         'div',
-        { className: 'xl:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
+        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
         h(
           'div',
           { className: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
           h(
             'div',
             null,
-            h('h3', { className: 'text-base font-bold text-[#0F172A]' }, 'Bản đồ nhiệt theo Khu vực & Giờ trong ngày'),
+            h('h3', { className: 'text-base font-bold text-[#0F172A]' }, 'Bản đồ nhiệt theo Khu vực & Giờ trong ngày (30 khu × 24h)'),
             h('p', { className: 'text-xs text-slate-500' }, `Thang màu tính riêng theo tỷ lệ % (${heatmapData.minVal}% – ${heatmapData.scaleMax}%), càng đỏ càng cần ưu tiên điều xe.`)
           ),
           h(
@@ -569,67 +569,64 @@ export function Page1Dispatch({
         ),
         h(EChartBox, {
           option: heatmapData.option,
-          height: Math.max(410, Math.min(600, heatmapData.zoneCount * 17 + 130)),
+          height: Math.max(580, Math.min(650, heatmapData.zoneCount * 19 + 140)),
+          title: `Bản đồ nhiệt 30 Khu vực × 24 Giờ — ${heatmapMetric === 'ndr' ? 'Tỷ lệ thiếu xe (%)' : 'Tỷ lệ khách hủy (%)'}`,
         })
       ),
 
       h(
         'div',
-        { className: 'xl:col-span-5 flex flex-col gap-6' },
+        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
         h(
           'div',
-          { className: 'bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex-1' },
+          { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
           h(
             'div',
-            { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
-            h(
-              'div',
-              null,
-              h('h3', { className: 'text-base font-bold text-[#0F172A]' }, 'So sánh Nhu cầu Thực tế và Dự báo AI'),
-              h('p', { className: 'text-xs text-slate-500', title: 'Đánh giá trên tập kiểm định độc lập Quý 4/2025 (WAPE LightGBM = 20,67%)' }, 'Giai đoạn kiểm định Quý 4/2025 · Quy đổi 100%')
-            ),
-            sourceMode === 'DEFAULT' &&
-              h(
-                'div',
-                { className: 'inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold no-print' },
-                h('button', { onClick: () => setFcView('7d'), className: `px-2.5 py-1 rounded-lg whitespace-nowrap ${fcView === '7d' ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}` }, '7 ngày tới'),
-                h('button', { onClick: () => setFcView('q4'), className: `px-2.5 py-1 rounded-lg whitespace-nowrap ${fcView === 'q4' ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}` }, 'Cả Quý 4')
-              )
+            null,
+            h('h3', { className: 'text-base font-bold text-[#0F172A]' }, 'So sánh Nhu cầu Thực tế và Dự báo AI'),
+            h('p', { className: 'text-xs text-slate-500', title: 'Đánh giá trên tập kiểm định độc lập Quý 4/2025 (WAPE LightGBM = 20,67%)' }, 'Giai đoạn kiểm định Quý 4/2025 · Quy đổi 100%')
           ),
-          h(EChartBox, { option: forecastOption, height: 315 })
-        ),
-
-        h(
-          'div',
-          { className: 'bg-gradient-to-br from-[#0F172A] to-[#1E293B] text-white rounded-2xl p-5 shadow-sm' },
-          h(
-            'div',
-            { className: 'flex items-center justify-between gap-2' },
-            h('span', { className: 'text-xs font-bold uppercase tracking-wider text-[#FFC400]' }, 'Hiệu quả ước tính khi bổ sung tài xế'),
-            h('span', { className: 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap', title: 'Tỷ suất thu hồi doanh thu trên chi phí thưởng điều phối' }, `Hiệu quả vốn ${fmtDec(syncedWhatIf.roi, 2)} lần`)
-          ),
-          h('p', { className: 'text-xs text-slate-300 mt-1.5 leading-relaxed' }, syncedWhatIf.note),
-          h(
-            'div',
-            { className: 'grid grid-cols-3 gap-3 mt-4' },
+          sourceMode === 'DEFAULT' &&
             h(
               'div',
-              { className: 'bg-white/10 rounded-xl p-3' },
-              h('div', { className: 'text-[10px] text-slate-300 uppercase' }, 'Chuyến tăng/năm'),
-              h('div', { className: 'text-base font-extrabold text-[#FFC400] tabular-nums mt-0.5 whitespace-nowrap' }, `+${fmtInt(syncedWhatIf.extraTrips)}`)
-            ),
-            h(
-              'div',
-              { className: 'bg-white/10 rounded-xl p-3' },
-              h('div', { className: 'text-[10px] text-slate-300 uppercase' }, 'Doanh thu Be'),
-              h('div', { className: 'text-base font-extrabold text-white tabular-nums mt-0.5 whitespace-nowrap' }, `+${fmtDec(syncedWhatIf.revBn, 2)} tỷ`)
-            ),
-            h(
-              'div',
-              { className: 'bg-white/10 rounded-xl p-3' },
-              h('div', { className: 'text-[10px] text-slate-300 uppercase' }, 'Lãi ròng dự kiến'),
-              h('div', { className: 'text-base font-extrabold text-emerald-400 tabular-nums mt-0.5 whitespace-nowrap' }, `+${fmtDec(syncedWhatIf.netBn, 2)} tỷ`)
+              { className: 'inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold no-print' },
+              h('button', { onClick: () => setFcView('7d'), className: `px-2.5 py-1 rounded-lg whitespace-nowrap ${fcView === '7d' ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}` }, '7 ngày tới'),
+              h('button', { onClick: () => setFcView('q4'), className: `px-2.5 py-1 rounded-lg whitespace-nowrap ${fcView === 'q4' ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}` }, 'Cả Quý 4')
             )
+        ),
+        h(EChartBox, { option: forecastOption, height: 420, title: 'So sánh Nhu cầu Thực tế và Dự báo AI (Quý 4/2025)' })
+      ),
+
+      h(
+        'div',
+        { className: 'w-full bg-gradient-to-br from-[#0F172A] to-[#1E293B] text-white rounded-2xl p-5 shadow-sm' },
+        h(
+          'div',
+          { className: 'flex items-center justify-between gap-2' },
+          h('span', { className: 'text-xs font-bold uppercase tracking-wider text-[#FFC400]' }, 'Hiệu quả ước tính khi bổ sung tài xế'),
+          h('span', { className: 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap', title: 'Tỷ suất thu hồi doanh thu trên chi phí thưởng điều phối' }, `Hiệu quả vốn ${fmtDec(syncedWhatIf.roi, 2)} lần`)
+        ),
+        h('p', { className: 'text-xs text-slate-300 mt-1.5 leading-relaxed' }, syncedWhatIf.note),
+        h(
+          'div',
+          { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4' },
+          h(
+            'div',
+            { className: 'bg-white/10 rounded-xl p-3' },
+            h('div', { className: 'text-[10px] text-slate-300 uppercase' }, 'Chuyến tăng/năm'),
+            h('div', { className: 'text-lg font-bold text-[#FFC400] tabular-nums mt-0.5 whitespace-nowrap' }, `+${fmtInt(syncedWhatIf.extraTrips)}`)
+          ),
+          h(
+            'div',
+            { className: 'bg-white/10 rounded-xl p-3' },
+            h('div', { className: 'text-[10px] text-slate-300 uppercase' }, 'Doanh thu Be'),
+            h('div', { className: 'text-lg font-bold text-white tabular-nums mt-0.5 whitespace-nowrap' }, `+${fmtDec(syncedWhatIf.revBn, 2)} tỷ`)
+          ),
+          h(
+            'div',
+            { className: 'bg-white/10 rounded-xl p-3' },
+            h('div', { className: 'text-[10px] text-slate-300 uppercase' }, 'Lãi ròng dự kiến'),
+            h('div', { className: 'text-lg font-bold text-emerald-400 tabular-nums mt-0.5 whitespace-nowrap' }, `+${fmtDec(syncedWhatIf.netBn, 2)} tỷ`)
           )
         )
       )

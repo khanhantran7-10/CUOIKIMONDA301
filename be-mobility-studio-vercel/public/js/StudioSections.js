@@ -1,4 +1,4 @@
-import { h, fmtInt, fmtDec, fmtPct, fmtPointDiff, Icon } from './utils.js';
+import { h, fmtInt, fmtDec, fmtPct, fmtPointDiff, downloadCsv, Icon } from './utils.js';
 import {
   calcPointDiff,
   calcErrorRate,
@@ -9,7 +9,86 @@ import {
 } from './metrics.js';
 import { EChartBox } from './EChartBox.js';
 
-const { useMemo, useState } = window.React;
+const { useEffect, useMemo, useState } = window.React;
+
+function ZoomableImageCard({ src, caption }) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  return h(
+    'div',
+    { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-3' },
+    h(
+      'div',
+      { className: 'flex flex-wrap items-center justify-between gap-2' },
+      h('div', { className: 'text-sm font-semibold text-[#0F172A]' }, caption),
+      h(
+        'button',
+        {
+          type: 'button',
+          onClick: () => setOpen(true),
+          className:
+            'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#0F172A] text-slate-700 hover:text-[#FFC400] border border-slate-200 text-xs font-medium transition-colors whitespace-nowrap no-print',
+        },
+        'Phóng to ⤢'
+      )
+    ),
+    h('img', {
+      src: `/docs-assets/${src}`,
+      alt: caption,
+      onClick: () => setOpen(true),
+      className: 'w-full rounded-xl border border-slate-100 cursor-zoom-in',
+      loading: 'lazy',
+    }),
+    open &&
+      h(
+        'div',
+        {
+          onClick: () => setOpen(false),
+          className: 'fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 no-print',
+        },
+        h(
+          'div',
+          {
+            onClick: (e) => e.stopPropagation(),
+            className: 'bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-6xl w-[95vw] h-[80vh] flex flex-col overflow-hidden',
+          },
+          h(
+            'div',
+            { className: 'px-5 py-3.5 bg-[#0F172A] text-white flex items-center justify-between gap-3 shrink-0' },
+            h(
+              'div',
+              { className: 'min-w-0' },
+              h('div', { className: 'text-sm sm:text-base font-semibold text-white truncate' }, caption),
+              h('div', { className: 'text-xs text-slate-300' }, 'Nhấn phím ESC hoặc nút Đóng để quay lại')
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                onClick: () => setOpen(false),
+                className: 'px-3.5 py-1.5 rounded-xl bg-[#FFC400] hover:bg-[#E5B000] text-[#0F172A] text-xs font-semibold whitespace-nowrap shrink-0',
+              },
+              'Đóng ✕'
+            )
+          ),
+          h(
+            'div',
+            { className: 'flex-1 p-4 flex items-center justify-center overflow-auto bg-slate-50' },
+            h('img', { src: `/docs-assets/${src}`, alt: caption, className: 'max-w-full max-h-full object-contain rounded-xl bg-white shadow-sm' })
+          )
+        )
+      )
+  );
+}
 
 function SectionHeader({ code, title, desc, docFile }) {
   return h(
@@ -659,19 +738,19 @@ export function SectionC({ catalog }) {
           )
         ),
 
-        // Chart + Table: 5-Dimension Quality Comparison (Before vs After)
+        // Chart + Table: 5-Dimension Quality Comparison (Full-width Chart)
         h(
           'div',
-          { className: 'grid grid-cols-1 lg:grid-cols-12 gap-5' },
+          { className: 'space-y-5' },
           h(
             'div',
-            { className: 'lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
-            h('h3', { className: 'text-sm font-extrabold text-[#0F172A] mb-2' }, 'Biểu đồ cải thiện Điểm Chất lượng 5 chiều (Trước vs. Sau)'),
-            h(EChartBox, { option: dqCompareOption, height: 280 })
+            { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
+            h('h3', { className: 'text-sm font-semibold text-[#0F172A] mb-2' }, 'Biểu đồ cải thiện Điểm Chất lượng 5 chiều (Trước vs. Sau)'),
+            h(EChartBox, { option: dqCompareOption, height: 390, title: 'Cải thiện Điểm Chất lượng Dữ liệu 5 chiều (Trước vs. Sau)' })
           ),
           h(
             'div',
-            { className: 'lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
+            { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
             h('h3', { className: 'text-sm font-extrabold text-[#0F172A] mb-3' }, 'Bảng đối chiếu 5 chiều Chất lượng dữ liệu'),
             h(
               'div',
@@ -862,18 +941,18 @@ export function SectionD({ catalog }) {
         itemGap: 18,
         textStyle: { fontSize: 11, fontWeight: 600, color: '#0F172A' },
       },
-      grid: { top: 48, left: 66, right: 20, bottom: 52 },
+      grid: { top: 54, left: 72, right: 24, bottom: 64 },
       xAxis: {
         type: 'category',
         data: activeScope.labels || [],
-        axisLabel: { fontSize: 10, color: '#475569', interval: 3, rotate: 22 },
+        axisLabel: { fontSize: 12, color: '#334155', interval: 3, rotate: -30 },
       },
       yAxis: {
         type: 'value',
         name: 'Yêu cầu (100% ×5)',
         nameLocation: 'middle',
-        nameGap: 50,
-        axisLabel: { fontSize: 10.5, color: '#475569' },
+        nameGap: 54,
+        axisLabel: { fontSize: 12, color: '#334155' },
       },
       series: [
         {
@@ -881,7 +960,7 @@ export function SectionD({ catalog }) {
           type: 'line',
           smooth: 0.2,
           symbol: 'none',
-          lineStyle: { width: 2.5, color: '#0F172A' },
+          lineStyle: { width: 2.8, color: '#0F172A' },
           data: activeScope.actual_100 || [],
         },
         {
@@ -889,7 +968,7 @@ export function SectionD({ catalog }) {
           type: 'line',
           smooth: 0.2,
           symbol: 'none',
-          lineStyle: { width: 1.8, type: 'dashed', color: '#94A3B8' },
+          lineStyle: { width: 2.2, type: 'dashed', color: '#94A3B8' },
           data: activeScope.base1_100 || [],
         },
         {
@@ -897,7 +976,7 @@ export function SectionD({ catalog }) {
           type: 'line',
           smooth: 0.2,
           symbol: 'none',
-          lineStyle: { width: 2.5, color: '#F59E0B' },
+          lineStyle: { width: 2.8, color: '#F59E0B' },
           data: activeScope.lgbm_100 || [],
         },
       ],
@@ -1171,7 +1250,7 @@ export function SectionD({ catalog }) {
             h('span', { className: `px-2.5 py-1 rounded-lg font-semibold whitespace-nowrap ${scopeCheck.wapeOk ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'}` }, `LightGBM: ${fmtPct(activeScope.wape_lgbm, 2)}`)
           )
         ),
-        h(EChartBox, { option: forecastLineOpt, height: 300 })
+        h(EChartBox, { option: forecastLineOpt, height: 420, title: `Đối chiếu Cầu Thực tế vs. Baseline (Trước) vs. LightGBM (Sau) — ${activeScope.label}` })
       ),
 
       // Error Breakdown Table with WAPE > 25% Red Alert Highlighting
@@ -1329,23 +1408,23 @@ export function SectionD({ catalog }) {
         )
       ),
 
-      // Interactive PDP Charts for ETA & Surge Breakpoints
+      // Interactive Full-width PDP Charts for ETA & Surge Breakpoints (1 chart per row)
       h(
         'div',
-        { className: 'grid grid-cols-1 lg:grid-cols-2 gap-5' },
+        { className: 'space-y-5' },
         h(
           'div',
-          { className: 'rounded-xl p-4 bg-slate-50/60 border border-slate-200 space-y-1.5' },
+          { className: 'rounded-xl p-4 sm:p-5 bg-slate-50/60 border border-slate-200 space-y-1.5' },
           h('div', { className: 'text-sm font-semibold text-slate-800' }, 'Tác động riêng của Thời gian đón (ETA) — Ngưỡng gãy > 8,0 phút'),
           h('div', { className: 'text-xs text-slate-500' }, 'Xác suất hủy tăng vọt từ 9,19% (8p) lên 19,12% (9p) → bước nhảy +9,93 điểm %.'),
-          h(EChartBox, { option: pdpEtaOpt, height: 250 })
+          h(EChartBox, { option: pdpEtaOpt, height: 400, title: 'Tác động riêng của Thời gian đón (ETA) — Ngưỡng gãy > 8,0 phút' })
         ),
         h(
           'div',
-          { className: 'rounded-xl p-4 bg-slate-50/60 border border-slate-200 space-y-1.5' },
+          { className: 'rounded-xl p-4 sm:p-5 bg-slate-50/60 border border-slate-200 space-y-1.5' },
           h('div', { className: 'text-sm font-semibold text-slate-800' }, 'Tác động riêng của Hệ số giá (Surge) — Ngưỡng gãy > 1,5 lần'),
           h('div', { className: 'text-xs text-slate-500' }, 'Xác suất hủy tăng vọt từ 8,57% (1,5×) lên 16,39% (1,6×) → bước nhảy +7,83 điểm %.'),
-          h(EChartBox, { option: pdpSurgeOpt, height: 250 })
+          h(EChartBox, { option: pdpSurgeOpt, height: 400, title: 'Tác động riêng của Hệ số giá (Surge) — Ngưỡng gãy > 1,5 lần' })
         )
       ),
 
@@ -1419,6 +1498,20 @@ export function SectionD({ catalog }) {
               )
             )
           )
+        ),
+        h(
+          'div',
+          { className: 'rounded-xl p-4 bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed' },
+          h('strong', null, 'Vì sao không thể kết luận "giá cao làm khách hủy" chỉ từ tương quan đơn biến? '),
+          'Khi khu vực thiếu xe, cả hệ số giá và thời gian đón đều tăng cùng lúc (tương quan Pearson ',
+          h('strong', { className: 'tabular-nums' }, 'r = +0,1801'),
+          '). Nếu so sánh thô đơn biến, nhóm giá ≥ 1,5× hủy tới ',
+          h('strong', { className: 'tabular-nums' }, '23,64%'),
+          ' so với mức 1,0× là ',
+          h('strong', { className: 'tabular-nums' }, '6,33%'),
+          ' (+17,31 điểm %), nhưng phần lớn bị thổi phồng do thời gian chờ đi kèm cũng nhảy từ ',
+          h('strong', { className: 'tabular-nums' }, '4,24 phút → 7,05 phút'),
+          '. Chỉ khi giữ cố định cùng nhóm ETA ở bảng chéo trên (và PDP/SHAP), ta mới chứng minh được giá > 1,5× thực sự có tác động tăng hủy độc lập.'
         )
       )
     ),
@@ -1431,18 +1524,61 @@ export function SectionD({ catalog }) {
       { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4' },
       h(
         'div',
-        { className: 'flex flex-wrap items-center justify-between gap-2' },
+        { className: 'flex flex-wrap items-center justify-between gap-3' },
         h(
           'div',
           null,
-          h('h3', { className: 'text-sm sm:text-base font-bold text-[#0F172A]' }, '3. Quy đổi Dự báo Cầu → Bảng Số Tài xế Cần Bổ sung (7 Ngày đầu Quý 4/2025)'),
-          h('p', { className: 'text-xs text-slate-500 mt-0.5' }, 'Công thức: Cầu 100% = Dự báo LightGBM × 5 (mẫu 20%) · TX cần = ceil((Cầu 100% × 90% mục tiêu) / (Năng suất × 3 giờ)) · Bổ sung = max(0, TX cần − TX nền).')
+          h('h3', { className: 'text-sm sm:text-base font-bold text-[#0F172A]' }, '3. Bảng Quy đổi Số Tài xế Cần Bổ sung (7 Ngày đầu Quý 4/2025: 01/10 – 07/10/2025)'),
+          h('p', { className: 'text-xs text-slate-500 mt-0.5' }, `Tổng ${fmtInt(planSummary.total_slots || 1680)} ô dự báo · ${fmtInt(planSummary.slots_needing_extra_drivers || 442)} ô cần bổ sung (+${fmtInt(planSummary.total_extra_driver_slots || 1839)} lượt tài xế-khung).`)
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            onClick: () => {
+              const headers = [
+                'Ngày', 'Khung 3 giờ', 'Khu vực', 'Cầu dự báo (20%)',
+                'Cầu quy đổi 100% (x5)', 'Năng suất (chuyến/giờ/TX)', 'Tài xế hiện có', 'Số tài xế cần bổ sung',
+              ];
+              const rows = top15Slots.map((s) => [
+                s.date,
+                `${bucketText[s.bucket_3h] || s.bucket_3h} (${s.bucket_3h})`,
+                `${s.zone_id} – ${s.zone_name}`,
+                Number(s.pred_lgbm || 0).toFixed(2),
+                Number(s.pred_demand_100pct || 0).toFixed(1),
+                Number(s.productivity_trips_per_hr || 0).toFixed(2),
+                Number(s.baseline_concurrent_drivers || 0).toFixed(1),
+                s.additional_drivers_needed,
+              ]);
+              downloadCsv('Be_KeHoach_DieuPhoi_7Ngay_Q4_2025.csv', headers, rows);
+            },
+            className: 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFC400] hover:bg-[#E5B000] text-[#0F172A] text-xs font-semibold shadow-xs transition-colors whitespace-nowrap no-print',
+          },
+          h(Icon, { name: 'download', className: 'w-3.5 h-3.5' }),
+          'Xuất CSV Kế hoạch điều phối 7 ngày'
+        )
+      ),
+      // Assumptions Callout Box right above the 7-day table
+      h(
+        'div',
+        { className: 'rounded-xl p-3.5 bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs' },
+        h(
+          'div',
+          null,
+          h('div', { className: 'font-semibold text-slate-800' }, 'Giả định 1 · Hệ số mẫu 20% (×5)'),
+          h('div', { className: 'text-slate-600 mt-0.5 leading-relaxed' }, 'Cầu quy đổi 100% = Dự báo LightGBM × 5 do tập trip_requests là mẫu 20% toàn TP.HCM.')
         ),
         h(
           'div',
-          { className: 'flex flex-wrap gap-2 text-xs tabular-nums' },
-          h('span', { className: 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium whitespace-nowrap' }, `${fmtInt(planSummary.total_slots || 1680)} ô dự báo 7 ngày`),
-          h('span', { className: 'px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-semibold whitespace-nowrap' }, `${fmtInt(planSummary.slots_needing_extra_drivers || 442)} ô thiếu xe · +${fmtInt(planSummary.total_extra_driver_slots || 1839)} lượt TX`)
+          null,
+          h('div', { className: 'font-semibold text-slate-800' }, `Giả định 2 · Năng suất TB ${fmtDec(planSummary.avg_productivity_trips_per_hr || 1.48, 2)} ch/giờ/TX`),
+          h('div', { className: 'text-slate-600 mt-0.5 leading-relaxed' }, 'Tính từ tập Dev theo từng (loại khu × khung 3h × mưa); cao điểm sân bay Z13 khoảng 0,50–0,83 ch/h.')
+        ),
+        h(
+          'div',
+          null,
+          h('div', { className: 'font-semibold text-slate-800' }, 'Giả định 3 · Mục tiêu hoàn thành 90%'),
+          h('div', { className: 'text-slate-600 mt-0.5 leading-relaxed' }, 'TX cần = ceil((Cầu 100% × 0,90) / (Năng suất × 3h)); Bổ sung = max(0, TX cần − TX nền).')
         )
       ),
       h(
@@ -1450,7 +1586,7 @@ export function SectionD({ catalog }) {
         { className: 'overflow-x-auto' },
         h(
           'table',
-          { className: 'w-full min-w-[820px] font-sans text-sm text-left border-collapse' },
+          { className: 'w-full min-w-[860px] font-sans text-sm text-left border-collapse' },
           h(
             'thead',
             { className: 'bg-[#0F172A] text-white' },
@@ -1459,28 +1595,26 @@ export function SectionD({ catalog }) {
               null,
               h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Ngày'),
               h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Khung 3 giờ'),
-              h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Khu vực ưu tiên'),
-              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Cầu dự báo (100% ×5)'),
-              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Năng suất (ch/h)'),
-              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'TX hiện có'),
-              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'TX cần có'),
-              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Cần bổ sung')
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Khu vực'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Cầu dự báo (20%)'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Cầu quy đổi 100% (×5)'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Tài xế hiện có'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Số tài xế cần bổ sung')
             )
           ),
           h(
             'tbody',
             { className: 'divide-y divide-slate-100' },
-            top15Slots.slice(0, 10).map((s, idx) =>
+            top15Slots.slice(0, 12).map((s, idx) =>
               h(
                 'tr',
                 { key: idx, className: 'hover:bg-slate-50' },
                 h('td', { className: 'py-2.5 px-3 text-sm font-medium text-slate-800 tabular-nums whitespace-nowrap' }, s.date),
                 h('td', { className: 'py-2.5 px-3 text-sm font-normal text-slate-600 whitespace-nowrap' }, `${bucketText[s.bucket_3h] || s.bucket_3h} (${s.bucket_3h})`),
                 h('td', { className: 'py-2.5 px-3 text-sm font-medium text-slate-800 whitespace-nowrap' }, `${s.zone_id} – ${s.zone_name}`),
-                h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-700 tabular-nums whitespace-nowrap' }, fmtDec(s.pred_demand_100pct, 1)),
-                h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-600 tabular-nums whitespace-nowrap' }, fmtDec(s.productivity_trips_per_hr, 2)),
+                h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-600 tabular-nums whitespace-nowrap' }, fmtDec(s.pred_lgbm, 1)),
+                h('td', { className: 'py-2.5 px-3 text-right text-sm font-medium text-slate-800 tabular-nums whitespace-nowrap' }, fmtDec(s.pred_demand_100pct, 1)),
                 h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-600 tabular-nums whitespace-nowrap' }, fmtDec(s.baseline_concurrent_drivers, 1)),
-                h('td', { className: 'py-2.5 px-3 text-right text-sm font-medium text-slate-800 tabular-nums whitespace-nowrap' }, fmtDec(s.required_concurrent_drivers, 1)),
                 h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold text-red-600 tabular-nums whitespace-nowrap' }, `+${fmtInt(s.additional_drivers_needed)} TX`)
               )
             )
@@ -1556,20 +1690,13 @@ export function SectionE({ catalog }) {
     ),
     h(
       'div',
-      { className: 'grid grid-cols-1 lg:grid-cols-2 gap-5' },
+      { className: 'space-y-5' },
       [
         ['charts/step5/02_q5_rain_supply_demand_flood.png', 'Q5 — Top 15 khu vực sốc mưa & Cơ chế Cầu tăng vs Cung đứng yên'],
         ['charts/step5/03_q6_kaplan_meier_survival.png', 'Q6 — Sống sót tài xế mới (Thu nhập phân tầng & Cắt thưởng T5/2025)'],
         ['charts/step5/04_q7_events_and_tet_balance.png', 'Q7 — Sốc khung tan sự kiện & Cân bằng Cung–Cầu Tết 2024–2025'],
         ['charts/step5/05_q8_whatif_simulation_and_pareto.png', 'Q8 — Đường cong Pareto Top 20% điểm nóng & Mô phỏng What-If'],
-      ].map(([src, cap]) =>
-        h(
-          'div',
-          { key: src, className: 'bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs space-y-2' },
-          h('div', { className: 'text-xs font-bold text-[#0F172A]' }, cap),
-          h('img', { src: `/docs-assets/${src}`, alt: cap, className: 'w-full rounded-xl border border-slate-100', loading: 'lazy' })
-        )
-      )
+      ].map(([src, cap]) => h(ZoomableImageCard, { key: src, src, caption: cap }))
     )
   );
 }

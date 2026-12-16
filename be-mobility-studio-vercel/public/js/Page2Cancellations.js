@@ -354,20 +354,20 @@ export function Page2Cancellations({ overview, cancelData, filters, filteredKpi,
       })
     ),
 
-    // Row 2: Donut + Synced Zone-Type Bar
+    // Row 2: Full-width Donut + Full-width Synced Zone-Type Bar (1 chart per row)
     h(
       'div',
-      { className: 'grid grid-cols-1 lg:grid-cols-12 gap-6' },
+      { className: 'space-y-6' },
       h(
         'div',
-        { className: 'lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
+        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
         h('h3', { className: 'text-base font-bold text-[#0F172A]' }, 'Cơ cấu 3 nguyên nhân mất chuyến'),
         h('p', { className: 'text-xs text-slate-500 mb-2' }, 'Tự động tính lại theo Bộ lọc và Nguồn dữ liệu hiện tại'),
-        h(EChartBox, { option: lossDonutOption, height: 280 })
+        h(EChartBox, { option: lossDonutOption, height: 390, title: 'Cơ cấu 3 nguyên nhân mất chuyến (Khách hủy · Thiếu xe · Tài xế hủy)' })
       ),
       h(
         'div',
-        { className: 'lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
+        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
         h(
           'div',
           { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
@@ -379,7 +379,7 @@ export function Page2Cancellations({ overview, cancelData, filters, filteredKpi,
           ),
           h('span', { className: 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 whitespace-nowrap' }, 'Ven: 5,7% cầu → 10,2% thất thoát')
         ),
-        h(EChartBox, { option: zoneTypeBarOption, height: 280 })
+        h(EChartBox, { option: zoneTypeBarOption, height: 400, title: 'So sánh tỷ lệ hủy & thiếu xe theo Loại khu vực' })
       )
     ),
 
@@ -405,18 +405,18 @@ export function Page2Cancellations({ overview, cancelData, filters, filteredKpi,
       ),
       h(
         'div',
-        { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+        { className: 'space-y-5' },
         h(
           'div',
-          { className: 'border border-slate-100 rounded-xl p-3 bg-slate-50/50' },
-          h('div', { className: 'text-xs font-bold text-[#0F172A] mb-1' }, `1. Ngưỡng thời gian chờ đón: Vượt 8 phút hủy vọt ${fmtPointDiff(etaJumpPt, 1)} (9,2% → 19,1%)`),
-          h(EChartBox, { option: pdpEtaOption, height: 285 })
+          { className: 'w-full border border-slate-200/80 rounded-xl p-4 bg-slate-50/50' },
+          h('div', { className: 'text-sm font-semibold text-[#0F172A] mb-1' }, `1. Ngưỡng thời gian chờ đón: Vượt 8 phút hủy vọt ${fmtPointDiff(etaJumpPt, 1)} (9,2% → 19,1%)`),
+          h(EChartBox, { option: pdpEtaOption, height: 400, title: 'Ngưỡng gãy Thời gian chờ đón (ETA > 8 phút)' })
         ),
         h(
           'div',
-          { className: 'border border-slate-100 rounded-xl p-3 bg-slate-50/50' },
-          h('div', { className: 'text-xs font-bold text-[#0F172A] mb-1' }, `2. Ngưỡng hệ số giá: Vượt 1,5 lần hủy vọt ${fmtPointDiff(surgeJumpPt, 1)} (8,6% → 16,4%)`),
-          h(EChartBox, { option: pdpSurgeOption, height: 285 })
+          { className: 'w-full border border-slate-200/80 rounded-xl p-4 bg-slate-50/50' },
+          h('div', { className: 'text-sm font-semibold text-[#0F172A] mb-1' }, `2. Ngưỡng hệ số giá: Vượt 1,5 lần hủy vọt ${fmtPointDiff(surgeJumpPt, 1)} (8,6% → 16,4%)`),
+          h(EChartBox, { option: pdpSurgeOption, height: 400, title: 'Ngưỡng gãy Hệ số giá cao điểm (Surge > 1,5 lần)' })
         )
       ),
       h(
@@ -467,13 +467,13 @@ export function Page2Cancellations({ overview, cancelData, filters, filteredKpi,
       )
     ),
 
-    // Row 4: Rain & Flood Zone Comparison Table (ZERO wrapping, 100% consistent calcPointDiff!) + Hourly Chart
+    // Row 4: Full-width Rain & Flood Table + Full-width Hourly Rain Shock Chart
     h(
       'div',
-      { className: 'grid grid-cols-1 xl:grid-cols-12 gap-6' },
+      { className: 'space-y-6' },
       h(
         'div',
-        { className: 'xl:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
+        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
         h(
           'div',
           { className: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
@@ -574,10 +574,10 @@ export function Page2Cancellations({ overview, cancelData, filters, filteredKpi,
       ),
       h(
         'div',
-        { className: 'xl:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
-        h('h3', { className: 'text-base font-bold text-[#0F172A]' }, 'Diễn biến Cầu & Cung khi trời mưa (06h–23h)'),
+        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
+        h('h3', { className: 'text-base font-bold text-[#0F172A]' }, 'Diễn biến Cầu & Cung khi trời mưa theo khung giờ (06h–23h)'),
         h('p', { className: 'text-xs text-slate-500 mb-2' }, 'Khung tan tầm 16h–20h: Nhu cầu tăng mạnh +13% đến +16% nhưng tài xế trực tuyến hầu như không tăng (20h giảm -0,7%).'),
-        h(EChartBox, { option: rainHourlyOption, height: 355 })
+        h(EChartBox, { option: rainHourlyOption, height: 420, title: 'Diễn biến Cầu & Cung khi trời mưa theo khung giờ (06h–23h)' })
       )
     )
   );

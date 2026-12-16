@@ -375,13 +375,13 @@ export function Page3Survival({ survival, filters, filteredKpi, overview, source
       })
     ),
 
-    // Row 2: Kaplan-Meier Survival + 24-Month Incentive Cliff
+    // Row 2: Full-width Kaplan-Meier Survival + Full-width 24-Month Incentive Cliff (1 chart per row)
     h(
       'div',
-      { className: 'grid grid-cols-1 xl:grid-cols-12 gap-6' },
+      { className: 'space-y-6' },
       h(
         'div',
-        { className: 'xl:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
+        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
         h(
           'div',
           { className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3' },
@@ -429,22 +429,22 @@ export function Page3Survival({ survival, filters, filteredKpi, overview, source
             ),
             h('span', { className: 'text-[11px] text-slate-500 whitespace-nowrap', title: 'Landmark ≥ 15 ngày loại trừ nhân quả ngược' }, 'Xét 5.175 tài xế chạy ≥ 15 ngày')
           ),
-        h(EChartBox, { option: kmOption.option, height: 335 })
+        h(EChartBox, { option: kmOption.option, height: 430, title: 'Đường cong sống sót Tài xế mới theo thời gian (Kaplan-Meier)' })
       ),
 
       h(
         'div',
-        { className: 'xl:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between' },
+        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3' },
         h(
           'div',
           null,
-          h('h3', { className: 'text-base font-bold text-[#0F172A]' }, 'Điểm gãy chính sách thưởng theo tháng'),
+          h('h3', { className: 'text-base font-bold text-[#0F172A]' }, 'Điểm gãy chính sách thưởng theo tháng (24 tháng 2024–2025)'),
           h('p', { className: 'text-xs text-slate-500 mb-2' }, 'Tiền thưởng trung bình/ca tụt đột ngột từ ~15.500 đ xuống ~8.300 đ kể từ T5/2025 (-46% đến -49%).'),
-          h(EChartBox, { option: incentiveOption, height: 280 })
+          h(EChartBox, { option: incentiveOption, height: 400, title: 'Điểm gãy chính sách thưởng theo tháng (T5/2025 giảm -49%)' })
         ),
         h(
           'div',
-          { className: 'mt-3 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-relaxed' },
+          { className: 'bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-950 leading-relaxed' },
           h('strong', null, 'Khuyến nghị cho Đội Phát triển Tài xế: '),
           'Thay vì khôi phục thưởng tràn lan, triển khai ',
           h('strong', null, 'Gói đảm bảo thu nhập 14 ngày đầu'),
