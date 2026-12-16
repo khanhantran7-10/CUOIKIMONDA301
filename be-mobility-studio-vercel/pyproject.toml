@@ -1,0 +1,14 @@
+[project]
+name = "be-mobility-studio"
+version = "1.0.0"
+description = "Be Mobility Studio - DA301 De 05 (Be Group HCMC)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<3",
+    "pyarrow>=16.0,<20",
+]
+
+[tool.vercel]
+entrypoint = "app:app"

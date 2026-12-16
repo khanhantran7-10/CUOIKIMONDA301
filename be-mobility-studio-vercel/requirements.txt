@@ -1,3 +1,4 @@
+fastapi>=0.115.0
 numpy>=1.26,<3
 pandas>=2.2,<3
 pyarrow>=16.0,<20
