@@ -218,7 +218,7 @@ export function StudioHome({ catalog, filteredKpi, onNavigate, onOpenAiQuick }) 
             h(
               'div',
               { className: 'flex items-start justify-between gap-2' },
-              h('div', { className: 'font-mono text-xs font-extrabold text-[#0F172A] break-all' }, f.file),
+              h('div', { className: 'font-sans text-sm font-semibold text-slate-800 break-all' }, f.file),
               h('span', { className: 'px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold whitespace-nowrap shrink-0' }, `${f.cols} cột`)
             ),
             h(
@@ -231,7 +231,7 @@ export function StudioHome({ catalog, filteredKpi, onNavigate, onOpenAiQuick }) 
             h(
               'div',
               { className: 'pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[10.5px]' },
-              h('span', { className: 'text-slate-400 font-mono truncate' }, `PK: ${f.key}`),
+              h('span', { className: 'text-slate-500 font-sans truncate' }, `Khóa chính: ${f.key}`),
               h('span', { className: 'font-bold text-[#0F172A] whitespace-nowrap' }, f.badge)
             )
           )

@@ -194,7 +194,7 @@ export function LoginGate({ onLogin }) {
                 }`,
               },
               h('div', { className: 'text-xs font-extrabold text-[#0F172A]' }, 'Giám đốc Vận hành'),
-              h('div', { className: 'text-[11px] text-slate-600 font-mono mt-0.5' }, 'admin@be.com.vn / be2025'),
+              h('div', { className: 'text-xs text-slate-600 font-sans mt-0.5' }, 'admin@be.com.vn / be2025'),
               h('div', { className: 'text-[10px] text-emerald-700 font-semibold mt-1' }, 'Toàn quyền + Xuất báo cáo + Nạp DL')
             ),
             h(
@@ -209,7 +209,7 @@ export function LoginGate({ onLogin }) {
                 }`,
               },
               h('div', { className: 'text-xs font-extrabold text-[#0F172A]' }, 'Nhân viên Điều phối'),
-              h('div', { className: 'text-[11px] text-slate-600 font-mono mt-0.5' }, 'ops@be.com.vn / be2025'),
+              h('div', { className: 'text-xs text-slate-600 font-sans mt-0.5' }, 'ops@be.com.vn / be2025'),
               h('div', { className: 'text-[10px] text-slate-500 font-semibold mt-1' }, 'Xem Dashboard + Xuất kế hoạch ca')
             )
           )

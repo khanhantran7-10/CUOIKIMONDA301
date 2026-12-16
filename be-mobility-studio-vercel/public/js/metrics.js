@@ -93,3 +93,40 @@ export function calcOperationalKpis({ req = 0, comp = 0, rc = 0, dc = 0, nd = 0 
     lossRatePct: calcCancelRate(toSafeNumber(rc) + toSafeNumber(dc) + toSafeNumber(nd), total),
   };
 }
+
+/**
+ * Tỷ lệ lỗi dữ liệu (%) = (errorCount / totalRows) * 100 (an toàn khi mẫu số = 0)
+ */
+export function calcErrorRate(errorCount, totalRows) {
+  const denom = toSafeNumber(totalRows);
+  if (denom <= 0) return 0;
+  return (toSafeNumber(errorCount) / denom) * 100;
+}
+
+/**
+ * Tỷ lệ giữ lại bản ghi sạch (%) = (cleanRows / rawRows) * 100
+ */
+export function calcCleanRetentionRate(cleanRows, rawRows) {
+  const denom = toSafeNumber(rawRows);
+  if (denom <= 0) return 0;
+  return (toSafeNumber(cleanRows) / denom) * 100;
+}
+
+/**
+ * Kiểm tra đối soát dòng chuẩn BG3: Số dòng gốc = Số dòng sạch + Số dòng loại bỏ
+ */
+export function checkRowReconciliation(rawRows, cleanRows, removedRows) {
+  const raw = toSafeNumber(rawRows);
+  const clean = toSafeNumber(cleanRows);
+  const removed = toSafeNumber(removedRows);
+  const diff = raw - (clean + removed);
+  return {
+    raw,
+    clean,
+    removed,
+    diff,
+    isMatch: diff === 0,
+    retentionPct: calcCleanRetentionRate(clean, raw),
+    removedPct: calcErrorRate(removed, raw),
+  };
+}

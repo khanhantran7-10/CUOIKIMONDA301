@@ -3,69 +3,106 @@
 | Thông tin tài liệu | Chi tiết |
 |---|---|
 | **Mã hồ sơ / Đề tài** | DA301 – Đề 05 (`BE-MOB-DA-05`) – Be Group (Khối Vận hành Di chuyển TP.HCM) |
-| **Hạng mục bàn giao** | Hạng mục C – Sản phẩm bàn giao **BG3** |
+| **Hạng mục bàn giao** | Hạng mục C – Sản phẩm bàn giao **BG3** (Đồng bộ 2 Quá trình với Web App `Be Mobility Studio`) |
 | **Mã nguồn pipeline** | `src/scripts/02_data_cleaning_and_modeling.py` (chạy hoàn tất trong **27,0 giây**, 0 warning) |
-| **Tệp đối soát tự động** | `data/processed/cleaning_audit_log.json` |
-| **3 bảng sạch đầu ra** | `trips_clean.parquet` (63,6 MB) · `zone_hour_panel.parquet` (14,2 MB) · `driver_cohort.parquet` (0,78 MB) |
-| **2 bảng ngoài tích hợp** | `data/external/ext_holidays_events_hcmc.csv` · `data/external/ext_hcmc_flood_zones.csv` |
+| **Tệp đối soát tự động** | `data/processed/cleaning_audit_log.json` & bộ kiểm thử `tests/test_step3_cleaning.py` (**14/14 PASS**) |
+| **3 bảng sạch đầu ra** | `trips_clean.parquet` (63,58 MB) · `zone_hour_panel.parquet` (14,19 MB) · `driver_cohort.parquet` (0,78 MB) |
+| **Bảng ngoài tích hợp** | `data/external/ext_holidays_events_hcmc.csv` · `data/external/ext_hcmc_flood_zones.csv` |
 
 > [!NOTE]
-> **Nguyên tắc làm sạch bảo toàn thông tin (Zero Arbitrary Deletion):** Trong tổng số **3.599.958** dòng gốc, pipeline **CHỈ loại bỏ đúng 4.000 dòng trùng lặp tuyệt đối** ở `trip_requests.csv`. Toàn bộ các lỗi định dạng, lỗi đơn vị, cước đảo dấu, thiếu giờ đăng xuất, sai ngày gia nhập và khuyết giá trị đều được **sửa chữa tất định hoặc gán `NULL` kèm cờ kiểm toán (`is_*_fixed` / `is_*_imputed`)** để đội phân tích có thể chạy kiểm tra độ nhạy bất cứ lúc nào.
+> **Nguyên tắc làm sạch bảo toàn thông tin (Zero Arbitrary Deletion):** Trong tổng số **3.599.958** dòng gốc, pipeline **CHỈ loại bỏ đúng 4.000 dòng trùng lặp tuyệt đối** ở `trip_requests.csv` (`0,11%`). Toàn bộ **434.707** lượt lỗi định dạng, lỗi đơn vị, cước đảo dấu, thiếu giờ đăng xuất, sai ngày gia nhập và khuyết giá trị đều được **sửa chữa tất định hoặc gán `NULL` kèm cờ kiểm toán (`is_*_fixed` / `is_*_imputed`)** để đảm bảo tính tái lập 100%.
 
 ---
 
-## 1. Đánh giá chất lượng dữ liệu Trước vs. Sau làm sạch theo 5 chiều chuẩn
+## QUÁ TRÌNH 1 — KIỂM TOÁN DỮ LIỆU GỐC (TRƯỚC LÀM SẠCH)
 
-| Chiều chất lượng dữ liệu | Chỉ tiêu đo lường cụ thể | Trước làm sạch *(Dữ liệu thô `/data/raw/`)* | Sau làm sạch *(Dữ liệu chuẩn `/data/processed/`)* | Mức độ cải thiện & Ghi chú kiểm toán |
-|---|---|---:|---:|---|
-| **1. Đầy đủ (Completeness)** | • `trip_requests.surge_multiplier` bị NULL<br>• `driver_shifts.logout_ts` bị NULL<br>• `weather_hourly.rain_mm` bị NULL<br>• `events.expected_attendance` bị NULL<br>• Ô `(zone × ngày × giờ)` bị khuyết trên lưới thời gian | 6.183 dòng (0,30%)<br>1.445 dòng (0,10%)<br>938 dòng (1,07%)<br>6 sự kiện (3,80%)<br>114.642 ô không có bản ghi | **0 dòng** *(đã nội suy & gắn cờ)*<br>**0 dòng** *(tái tạo từ `login + oh`)*<br>**0 dòng** *(nội suy chuỗi giờ)*<br>**0 sự kiện** *(trung vị nhóm)*<br>**0 ô khuyết** *(lưới đủ 526.320 ô)* | Đạt **100% đầy đủ** trên các trường bắt buộc. Giữ nguyên `NULL` hợp lệ theo nghiệp vụ ở `driver_id`/`pickup_eta_min` cho trạng thái `'Không có tài xế'` và `trip_rating` khi khách không đánh giá. |
-| **2. Trùng lặp (Uniqueness)** | • Bản ghi trùng lặp `request_id` trong `trip_requests`<br>• Trùng khóa chính `(shift_date, driver_id)` trong `driver_shifts`<br>• Trùng khóa chính ở `zones`, `drivers`, `weather_hourly`, `events` | **4.000 dòng** trùng tuyệt đối<br>0 dòng<br>0 dòng | **0 dòng**<br>**0 dòng**<br>**0 dòng** | Loại chính xác 4.000 bản ghi trùng lặp (100% giống nhau mọi cột); bảo toàn đúng `2.051.473` `request_id` duy nhất. |
-| **3. Hợp lệ (Validity)** | • `trip_requests.est_fare < 0` (cước phí âm)<br>• `trip_requests.actual_pickup_min > 90` (mã lỗi `999.0` phút)<br>• `trip_requests.pickup_eta_min` ngoài `(0; 60]` phút<br>• `driver_shifts.online_hours > 24` (lỗi đơn vị phút)<br>• `trip_requests.request_ts` sai định dạng chuẩn ISO / mất giây | 1.203 dòng *(1.198 sau khử trùng)*<br>3.432 dòng *(3.429 sau khử trùng)*<br>0 dòng *(sạch trong `[1,0; 48,4]`)*<br>2.899 dòng (`90–780` phút)<br>411.179 dòng *(410.413 sau khử trùng)* | **0 dòng** *(sửa đảo dấu `abs`)*<br>**0 dòng** *(gán `NULL` + cờ lỗi)*<br>**0 dòng**<br>**0 dòng** *(chia 60 về `[1,5; 13,0]`h)*<br>**0 dòng** *(100% `datetime64` ISO)* | Toàn bộ miền giá trị số và định dạng thời gian tuân thủ 100% ràng buộc vật lý – nghiệp vụ đã chốt ở BG1 v1.1. |
-| **4. Nhất quán (Consistency)** | • Khóa ngoại `trip_requests.pickup_zone → zones.zone_id` lỗi<br>• Khóa ngoại `trip_requests → weather_hourly` lỗi<br>• Tài xế có `join_date > first_shift_date` (kèm 7 mã năm 2026)<br>• Ca làm việc có `logout_ts ≤ login_ts`<br>• Đối khớp tổng yêu cầu `SUM(panel.total_requests)` vs `len(trips_clean)` | **8.172 dòng** *(8.152 sau khử trùng)*<br>**8.172 dòng** *(dây chuyền từ zone)*<br>**60 tài xế** (1.278 ca)<br>0 dòng *(khi có `logout_ts`)*<br>Chưa tổng hợp | **0 dòng** *(100% khớp `Z01–Z30`)*<br>**0 dòng** *(100% nối được mưa)*<br>**0 tài xế** *(dùng `effective_join_date`)*<br>**0 dòng** *(100% `logout > login`)*<br>**Khớp 100%** (`2.051.473 = 2.051.473`) | Toàn bộ 9 quan hệ khóa ngoại đạt tỷ lệ nối **100,00%** (0 bản ghi mồ côi). |
-| **5. Kịp thời & Phủ thời gian (Timeliness)** | • Phạm vi `trip_requests`, `driver_shifts`, `weather_hourly`<br>• Xử lý ca xuyên đêm sang sáng `2026-01-01` (140 ca)<br>• Dữ liệu `drivers.join_date` vượt sang tương lai `01/2026` | 01/01/2024 – 31/12/2025<br>Chưa cắt biên giờ theo lưới<br>**7 tài xế** (`max = 2026-01-28`) | Đủ trọn vẹn **731 ngày / 17.544 giờ**<br>Cắt biên giao phút chính xác đến `2025-12-31 23:59:59`<br>**0 tài xế** có `effective_join_date > 2025-12-31` | Sẵn sàng chia tập huấn luyện (`01/2024–09/2025`) và tập kiểm tra độc lập (`Q4/2025`) không rò rỉ tương lai. |
+### 1.1. Bốn chỉ số tổng quan dữ liệu thô (`/data/raw/`)
+
+| Chỉ tiêu kiểm toán dữ liệu gốc | Giá trị thực tế | Ghi chú đối chiếu |
+|---|---:|---|
+| **Tổng số dòng gốc (6 tệp CSV)** | **3.599.958 dòng** | Đọc nguyên trạng 100% từ `/data/raw/` |
+| **Tổng lượt lỗi phát hiện (11 nhóm lỗi)** | **438.707 lượt** | Gồm `4.000` bản ghi trùng tuyệt đối + `434.707` lượt sai định dạng / giá trị / khuyết |
+| **Tỷ lệ lượt lỗi trên tổng dòng gốc** | **12,19%** | Tính chuẩn bằng `calcErrorRate()`; riêng nhóm lỗi nghiêm trọng phá KPI/khóa ngoại chỉ **0,79%** (`28.294` lượt) |
+| **Số bảng phát hiện có lỗi** | **5 / 6 bảng** | 5 bảng giao dịch có lỗi; riêng `zones.csv` sạch chuẩn 30/30 dòng làm danh mục gốc |
+
+### 1.2. Danh mục 11 lỗi phát hiện trên dữ liệu gốc
+
+| Mã QT | Bảng gốc | Cột bị lỗi | Mô tả lỗi dễ hiểu | Ví dụ giá trị lỗi thực tế | Số dòng ảnh hưởng | Tỷ lệ % (trên bảng) |
+|---|---|---|---|---|---:|---:|
+| **R01** | `trip_requests` | `request_id` | Yêu cầu đặt xe trùng lặp tuyệt đối (giống nhau 100% mọi cột) | `RQ00000547` xuất hiện 2 lần giống hệt nhau | **4.000** | 0,19% |
+| **R02** | `trip_requests` | `request_ts` | Hỗn hợp 2 định dạng thời gian (`DD/MM/YYYY HH:MM`) & mất phần giây | `RQ00000001`: `01/01/2024 00:02` vs `2024-01-01 00:02:35` | **410.413** | 19,97% |
+| **R03** | `trip_requests` | `pickup_zone` | Mã khu vực viết thường, thiếu số `0` đệm (`z1`–`z30`) làm đứt khóa ngoại | `RQ00000421`: `z10` thay vì `Z10` (không khớp `zones.csv`) | **8.152** | 0,40% |
+| **R04** | `trip_requests` | `est_fare` | Cước phí ước tính mang giá trị âm (`< 0`) do lỗi đảo dấu | `RQ00001037`: `-20.000 đ` (`min = -430.000 đ`) | **1.198** | 0,06% |
+| **R05** | `trip_requests` | `surge_multiplier` | Thiếu hệ số giá động (`NULL`) ngẫu nhiên | `RQ00000057`: `surge_multiplier = NaN` tại `Z27` lúc `05h` | **6.167** | 0,30% |
+| **R06** | `trip_requests` | `pickup_eta_min` & `actual_pickup_min` | Thời gian đón thực tế mang mã lỗi cực đoan `999.0` phút (`pickup_eta_min` sạch trong `[1,0; 48,4]`) | `RQ00000589`: `actual_pickup_min = 999.0` phút | **3.429** | 0,17% |
+| **R07** | `weather_hourly` | `rain_mm` | Thiếu giá trị đo lượng mưa theo giờ (`NULL`) | `2024-01-01 07:00` cụm Trung tâm có `rain_mm = NaN` | **938** | 1,07% |
+| **R08** | `events` | `expected_attendance` | Thiếu quy mô khán giả dự kiến (`NULL`) | `EV008` (Lễ hội Ánh Sáng 2024) có `expected_attendance = NaN` | **6** | 3,80% |
+| **R09** | `driver_shifts` | `online_hours` | Lưu sai đơn vị **phút** thay vì **giờ** (`> 24`, miền `90–780`) | `D00001` ngày `05/10/2025` (`15:51–23:50`) ghi `479,4` | **2.899** | 0,20% |
+| **R10** | `driver_shifts` | `logout_ts` | Ca làm việc có giờ đăng nhập & số giờ chạy nhưng thiếu giờ đăng xuất (`NULL`) | `D00003` ngày `20/06/2024`: `login 08:23`, `7,38h`, `logout = NaN` | **1.445** | 0,10% |
+| **R11** | `drivers` | `join_date` | Ngày gia nhập muộn hơn ca làm việc đầu tiên (gồm 7 tài xế ghi tháng `01/2026`) | `D03430`: `join_date = 2026-01-24`, ca đầu `2025-12-11` | **60** | 0,71% |
+
+> *Ghi chú đối soát trước vs. sau khử trùng ở `trip_requests`:* Do **R01** loại 4.000 dòng trùng lặp trước khi chạy các quy tắc sửa cột, số dòng lỗi giảm đúng bằng số dòng lỗi nằm trong 4.000 bản ghi trùng (`411.179 → 410.413`, `8.172 → 8.152`, `1.203 → 1.198`, `6.183 → 6.167`, `3.432 → 3.429`).
+
+### 1.3. Mẫu 9 dòng dữ liệu gốc có lỗi thực tế (Raw Sample)
+
+| Bảng gốc | Mã định danh | Thời gian / Ngày | Khu vực | Cước / Giờ chạy | Giá / Đón / Ghi chú | Vị trí & Lỗi phát hiện |
+|---|---|---|---|---|---|---|
+| `trip_requests` | **`RQ00000547 (×2)`** | `2024-01-01 09:07:49` | `Z06` | `116.000 đ` | `1,0× · Đón 5,0p` | Trùng lặp tuyệt đối 2 dòng (R01) |
+| `trip_requests` | `RQ00000001` | **`01/01/2024 00:02`** | `Z23` | `117.000 đ` | `1,0× · Đón 4,3p` | Sai định dạng & mất giây (R02) |
+| `trip_requests` | `RQ00000421` | `2024-01-01 08:24:58` | **`z10`** | `89.000 đ` | `1,2× · Đón 9,6p` | Mã viết thường đứt khóa ngoại (R03) |
+| `trip_requests` | `RQ00001037` | `2024-01-01 13:55:17` | `Z12` | **`-20.000 đ`** | `1,0× · Đón 4,7p` | Cước phí âm đảo dấu (R04) |
+| `trip_requests` | `RQ00000057` | `2024-01-01 05:31:28` | `Z27` | `126.000 đ` | **`Surge = NULL`** | Thiếu hệ số giá động (R05) |
+| `trip_requests` | `RQ00000589` | `2024-01-01 09:32:41` | `Z06` | `106.000 đ` | **`Đón thực = 999,0p`** | Mã lỗi đón cực đoan 999 phút (R06) |
+| `driver_shifts` | `D00001 · 05/10/25` | `15:51 → 23:50` | Ca trực | **`479,4 (phút)`** | `logout` hợp lệ | Lưu bằng phút thay vì giờ (R09) |
+| `driver_shifts` | `D00003 · 20/06/24` | **`08:23 → NULL`** | Ca trực | `7,38 giờ` | Thiếu giờ thoát | Thiếu thời điểm đăng xuất (R10) |
+| `drivers` | `D03430` | **`Gia nhập: 2026-01-24`** | `Z08` | `Ca đầu: 2025-12-11` | Lệch `+44` ngày | Ngày gia nhập tương lai > ca đầu (R11) |
 
 ---
 
-## 2. Bảng đối soát số dòng Trước – Loại/Sửa – Sau làm sạch (Khớp 100%)
+## QUÁ TRÌNH 2 — KẾT QUẢ LÀM SẠCH & DỮ LIỆU CHUẨN HÓA (SAU LÀM SẠCH)
 
-| Bảng dữ liệu nguồn | Số dòng trước làm sạch | Số dòng bị loại | Số dòng sau làm sạch | Tổng số dòng bị sửa giá trị / chuẩn hóa *(không bị xóa)* |
+### 2.1. Bảng đối soát số dòng Trước – Loại – Sửa – Sau làm sạch (Khớp 100%)
+
+| Bảng dữ liệu | Số dòng gốc | Số dòng loại bỏ | Số lượt sửa / chuẩn hóa | Số dòng sạch | Kiểm tra khớp (`Gốc = Sạch + Loại`) |
+|---|---:|---:|---:|---:|---|
+| `zones.csv` | 30 | 0 | 0 | **30** | **Khớp 100%** *(bảng chuẩn)* |
+| `drivers.csv` | 8.400 | 0 | 60 | **8.400** | **Khớp 100%** *(7 mã 01/2026)* |
+| `driver_shifts.csv` | 1.448.177 | 0 | 4.344 | **1.448.177** | **Khớp 100%** *(2.899 R09 + 1.445 R10)* |
+| `trip_requests.csv` | 2.055.473 | **4.000** | 429.359 | **2.051.473** | **Khớp 100%** *(loại trùng R01)* |
+| `weather_hourly.csv` | 87.720 | 0 | 938 | **87.720** | **Khớp 100%** *(nội suy R07)* |
+| `events.csv` | 158 | 0 | 6 | **158** | **Khớp 100%** *(điền trung vị R08)* |
+| **TỔNG CỘNG (6 bảng)** | **3.599.958** | **4.000** | **434.707** | **3.595.958** | **Khớp 100% (`99,89%` giữ lại)** |
+
+### 2.2. So sánh trực quan Trước → Sau làm sạch (9 bản ghi thực tế)
+
+| Bản ghi (Bảng) | Trường dữ liệu | Giá trị gốc (Lỗi) | Giá trị sau làm sạch | Quy tắc làm sạch đã áp dụng |
+|---|---|---|---|---|
+| `RQ00000547` (`trip_requests`) | `request_id` | Xuất hiện 2 dòng trùng 100% | **Giữ 1 bản ghi duy nhất (`Z06`, `116.000 đ`)** | **R01:** Loại trùng theo `request_id` (`keep='first'`). |
+| `RQ00000001` (`trip_requests`) | `request_ts` | `01/01/2024 00:02` (mất giây) | **`2024-01-01 00:02:00` (ISO-8601)** | **R02:** Parse tường minh 2 định dạng + gắn cờ `is_ts_missing_seconds = 1`. |
+| `RQ00000421` (`trip_requests`) | `pickup_zone` | `z10` (đứt khóa ngoại `zones`) | **`Z10` (Quận 11 · khớp 100%)** | **R03:** Viết hoa + đệm số `0` 2 chữ số (`z1 → Z01`) + cờ `is_pickup_zone_fixed = 1`. |
+| `RQ00001037` (`trip_requests`) | `est_fare` | `-20.000 đ` (giá trị âm) | **`20.000 đ` (khớp đơn giá/km)** | **R04:** Lấy trị tuyệt đối `abs(est_fare)` + gắn cờ `is_est_fare_sign_fixed = 1`. |
+| `RQ00000057` (`trip_requests`) | `surge_multiplier` | `NULL (NaN)` | **`1,0×` (trung vị `Z27` lúc `05h`)** | **R05:** Nội suy trung vị cùng `(pickup_zone, giờ thực tế)` + gắn cờ `is_surge_imputed = 1`. |
+| `RQ00000589` (`trip_requests`) | `actual_pickup_min` | `999,0` phút (mã lỗi) | **`NULL` (bỏ khỏi trung bình đón)** | **R06:** Gán `NULL` cho `> 90p` hoặc `≤ 0` + cờ `is_actual_pickup_invalid = 1`; giữ `NULL` hợp lệ của `pickup_eta_min` cho `'Không có tài xế'`. |
+| `D00001 · 05/10/25` (`shifts`) | `online_hours` | `479,4` (nhầm đơn vị phút) | **`7,99` giờ (khớp `15:51–23:50`)** | **R09:** Chia `60` cho toàn bộ ca `online_hours > 24` + gắn cờ `is_online_hours_unit_fixed = 1`. |
+| `D00003 · 20/06/24` (`shifts`) | `logout_ts` | `NULL` (`login 08:23`, `7,38h`) | **`2024-06-20 15:45:48`** | **R10:** Chạy sau R09, tái tạo `login_ts + online_hours` (KHÔNG xóa ca) + gắn cờ `is_logout_imputed = 1`. |
+| `D03430` (`drivers`) | `effective_join_date` | `2026-01-24` (sau ca đầu `11/12/25`) | **`2025-12-11` (giữ `raw_join_date`)** | **R11:** KHÔNG xóa tài xế; tạo `effective_join_date = min(raw_join_date, first_shift_date)` + gắn cờ `has_join_date_anomaly = 1`. |
+
+### 2.3. Đánh giá Chất lượng dữ liệu Trước vs. Sau làm sạch theo 5 chiều chuẩn
+
+| Chiều chất lượng dữ liệu | Điểm Trước | Điểm Sau | Cải thiện | Chi tiết đối chiếu Trước vs. Sau làm sạch |
 |---|---:|---:|---:|---|
-| `zones.csv` | 30 | 0 | **30** | 0 dòng lỗi (bảng danh mục chuẩn) |
-| `drivers.csv` | 8.400 | 0 | **8.400** | 60 tài xế chuẩn hóa `effective_join_date` (gồm 7 mã `join_date` ở 01/2026) |
-| `driver_shifts.csv` | 1.448.177 | 0 | **1.448.177** | 2.899 dòng sửa đơn vị `online_hours` + 1.445 dòng tái tạo `logout_ts` *(5 dòng giao nhau)* |
-| `trip_requests.csv` | 2.055.473 | **4.000** *(trùng lặp)* | **2.051.473** | 410.413 dòng `request_ts` + 8.152 `pickup_zone` + 1.198 `est_fare` + 6.167 `surge` + 3.429 `actual_pickup` |
-| `weather_hourly.csv` | 87.720 | 0 | **87.720** | 938 dòng nội suy `rain_mm` |
-| `events.csv` | 158 | 0 | **158** | 6 sự kiện điền trung vị `expected_attendance` |
-| **TỔNG CỘNG (6 bảng)** | **3.599.958** | **4.000** | **3.595.958** | **Kiểm tra cân bằng: `3.599.958 - 4.000 = 3.595.958` (Khớp tuyệt đối)** |
+| **1. Đầy đủ (Completeness)** | **78,2%** | **100,0%** | `+21,8 đ%` | Khắc phục `6.167` surge NULL, `1.445` logout NULL, `938` mưa NULL, `6` sự kiện NULL và điền đủ `114.642` ô 0 cầu lên lưới chuẩn `526.320` ô. Giữ nguyên `NULL` hợp lệ ở `driver_id`/`pickup_eta_min` cho trạng thái `'Không có tài xế'`. |
+| **2. Không trùng lặp (Uniqueness)** | **99,8%** | **100,0%** | `+0,2 đ%` | Loại chính xác `4.000` bản ghi trùng tuyệt đối ở `trip_requests`; bảo toàn `2.051.473` `request_id` duy nhất. |
+| **3. Hợp lệ (Validity)** | **79,6%** | **100,0%** | `+20,4 đ%` | Chuẩn hóa `410.413` chuỗi ngày giờ về ISO-8601, sửa `1.198` cước âm, vô hiệu hóa `3.429` mã đón `999,0p` và quy đổi `2.899` ca `online_hours` từ phút về giờ (`[1,5; 13,0]`h). |
+| **4. Nhất quán (Consistency)** | **99,3%** | **100,0%** | `+0,7 đ%` | Chuẩn hóa `8.152` mã `z1–z30` → `Z01–Z30`, khôi phục `100%` khóa ngoại `zones`/`weather_hourly` (0 bản ghi mồ côi), sửa `60` tài xế lệch ngày gia nhập và khớp `SUM(panel.total_requests) = 2.051.473`. |
+| **5. Kịp thời & Phủ giờ (Timeliness)** | **99,2%** | **100,0%** | `+0,8 đ%` | Phủ đủ 731 ngày / 17.544 giờ (`01/01/2024 – 31/12/2025`), cắt biên chính xác 140 ca xuyên đêm sang `01/01/2026` và đưa 7 tài xế có `join_date` ở `01/2026` về `effective_join_date ≤ 2025-12-31`. |
 
-> *Ghi chú chênh lệch nhỏ giữa số đếm lỗi trước vs. sau khử trùng ở `trip_requests`:* Do quy tắc **R01** loại 4.000 dòng trùng lặp trước khi chạy các quy tắc sửa cột, số dòng sửa ở bước sau giảm nhẹ đúng bằng số dòng lỗi nằm trong 4.000 bản ghi trùng (VD: `8.172 → 8.152` dòng `pickup_zone`, `1.203 → 1.198` dòng `est_fare` âm, `6.183 → 6.167` dòng `surge` null, `3.432 → 3.429` dòng `actual_pickup = 999.0`, `411.179 → 410.413` dòng `request_ts` mất giây).
+### 2.4. Đặc tả 3 bảng dữ liệu sạch đầu ra `.parquet` (`/data/processed/`)
 
----
-
-## 3. Bảng quy tắc làm sạch chi tiết (11 Quy tắc tất định)
-
-| Mã QT | Bảng | Cột | Lỗi phát hiện | Ví dụ thực tế | Cách xử lý chuẩn hóa | Số dòng ảnh hưởng |
-|---|---|---|---|---|---|---:|
-| **R01** | `trip_requests` | `request_id` | Trùng lặp yêu cầu tuyệt đối (giống nhau 100% mọi cột) | `RQ00000547` xuất hiện 2 lần giống hệt nhau | Loại bỏ bản ghi trùng lặp theo `request_id`, giữ bản ghi đầu tiên (`keep='first'`). | **4.000** *(loại)* |
-| **R02** | `trip_requests` | `request_ts` | Hỗn hợp 2 định dạng thời gian & mất phần giây | `RQ00000001`: `01/01/2024 00:02` vs `RQ00000002`: `2024-01-01 00:02:35` | Parse tách tường minh 2 format (`%d/%m/%Y %H:%M` và `%Y-%m-%d %H:%M:%S`) về `datetime64` chuẩn ISO-8601 (không đảo ngày/tháng); gắn cờ `is_ts_missing_seconds = 1`. | **410.413** |
-| **R03** | `trip_requests` | `pickup_zone` | Mã khu vực viết thường, thiếu số `0` đệm (`z1`–`z30`) | `z1`, `z5`, `z13` làm đứt khóa ngoại sang `zones` & `weather` | Chuẩn hóa bằng regex: viết hoa + zero-pad 2 chữ số (`z1 → Z01`, `z13 → Z13`); gắn cờ `is_pickup_zone_fixed = 1`. | **8.152** |
-| **R04** | `trip_requests` | `est_fare` | Cước phí ước tính mang giá trị âm (`< 0`) | `-430.000` VNĐ; đối chứng thực nghiệm `median(abs(est_fare)/km)` khớp `99%` nhóm dương ở cả 3 dịch vụ | Xác nhận lỗi đảo dấu hệ thống → lấy trị tuyệt đối `abs(est_fare)`; gắn cờ `is_est_fare_sign_fixed = 1`. | **1.198** |
-| **R05** | `trip_requests` | `surge_multiplier` | Thiếu hệ số giá động (`NULL`) ngẫu nhiên (MCAR) | Bản ghi có `est_fare` & `pickup_zone` đầy đủ nhưng `surge_multiplier = NaN` | Nội suy theo trung vị cùng `(pickup_zone, giờ quan sát thực tế)` để phản ánh đúng mức surge đang kích hoạt tại điểm đó; dự phòng trung vị `(zone, giờ, mưa)` → `1,0`; làm tròn `0,1` & gắn cờ `is_surge_imputed = 1`. | **6.167** |
-| **R06** | `trip_requests` | `pickup_eta_min` & `actual_pickup_min` | `actual_pickup_min` mang mã lỗi `999.0` phút (100% dòng `> 60` phút đều là `999.0`); `pickup_eta_min` sạch trong `[1,0; 48,4]` | Chuyến hoàn thành ghi `actual_pickup_min = 999.0` kéo Mean lên `6,65` phút | Gán `NULL` cho mọi giá trị `actual_pickup_min > 90` hoặc `≤ 0` và gắn cờ `is_actual_pickup_invalid = 1`; giữ nguyên `NULL` hợp lệ của `pickup_eta_min` cho trạng thái `'Không có tài xế'`. | **3.429** *(0 ở ETA)* |
-| **R07** | `weather_hourly` | `rain_mm` | Thiếu đo lường lượng mưa theo giờ (`NULL`) | `obs_time` bị khuyết `rain_mm = NaN` (1,07% chuỗi) | Nội suy tuyến tính theo thời gian trong từng `weather_area` (giới hạn 3 giờ liền kề), dự phòng trung vị các vùng cùng giờ → `0,0`; gắn cờ `is_rain_imputed = 1`. | **938** |
-| **R08** | `events` | `expected_attendance` | Thiếu quy mô khán giả dự kiến (`NULL`) | 6 sự kiện có `expected_attendance = NaN` | Điền trung vị theo `(event_type, venue)`, dự phòng trung vị theo `event_type`; gắn cờ `is_attendance_imputed = 1`. | **6** |
-| **R09** | `driver_shifts` | `online_hours` | Lưu sai đơn vị **phút** thay vì **giờ** (`> 24`, miền `90–780`) | `D00001` ngày `2025-10-05` (`15:51–23:50`) ghi `online_hours = 479.4` | Chia `60` cho toàn bộ dòng `online_hours > 24` (đã xác minh toán học khớp `logout - login`); gắn cờ `is_online_hours_unit_fixed = 1`. | **2.899** |
-| **R10** | `driver_shifts` | `logout_ts` | Thiếu thời điểm đăng xuất (`NULL`) | Ca có `login_ts` & `online_hours` hợp lệ nhưng `logout_ts = NaN` | **Chạy sau R09** để bảo toàn 5 ca giao lỗi; tái tạo tất định `logout_ts = login_ts + online_hours` (làm tròn giây nguyên); KHÔNG xóa ca; gắn cờ `is_logout_imputed = 1`. | **1.445** |
-| **R11** | `drivers` | `join_date` | Ngày gia nhập muộn hơn ca đầu tiên (gồm 7 tài xế ghi tháng `01/2026`) | `D03003`: `join_date = 2025-04-24` nhưng ca đầu `2025-03-13`; `D03430`: `2026-01-24` | **KHÔNG xóa tài xế**; bảo toàn `raw_join_date`, tạo `effective_join_date = min(raw_join_date, first_shift_date)` và gắn cờ `has_join_date_anomaly = 1` để kiểm tra độ nhạy ở Q6. | **60** *(1.278 ca liên quan)* |
-
----
-
-## 4. Đặc tả 3 bảng dữ liệu chuẩn hóa `.parquet` tại `/data/processed/`
-
-Tất cả 3 bảng được nén bằng `pyarrow` (Snappy), giảm dung lượng hơn **4,3 lần** so với CSV thô (tổng chỉ **78,55 MB** thay vì 340,6 MB) và nạp vào RAM trong chưa đầy 1 giây:
+Tất cả 3 bảng được nén bằng `pyarrow`, giảm dung lượng **4,3 lần** so với CSV thô (tổng chỉ **78,55 MB** thay vì 340,6 MB) và đọc vào RAM trong `< 1 giây`:
 
 | STT | Tên tệp (`/data/processed/`) | Quy mô & Dung lượng | Phục vụ câu hỏi | Nội dung & Các cột dẫn xuất cốt lõi |
 |---|---|---|---|---|
-| **1** | `trips_clean.parquet` | **2.051.473 dòng × 48 cột** *(63,58 MB)* | **Q1, Q3, Q4** | Toàn bộ yêu cầu đặt xe đã làm sạch & khử trùng, gắn đầy đủ thông tin khu vực (`zone_type`, `weather_area`, `is_flood_prone_zone`, `flood_severity`), thời tiết (`rain_mm`, `temp_c`, `is_rain`, `rain_level`), sự kiện (`is_event`, `is_event_dispersal`, `event_attendance`), lịch Lễ/Tết (`is_tet`, `is_holiday`, `holiday_name`), `bucket_3h` (`B0–B7`), `day_of_week`, `season` (`Mùa mưa`/`Mùa khô`) và 6 cờ kiểm toán chất lượng. |
-| **2** | `zone_hour_panel.parquet` | **526.320 dòng × 51 cột** *(14,19 MB)* | **Q1, Q2, Q5, Q7, Q8** | Lưới đầy đủ `30 khu vực × 731 ngày × 24 giờ` (giữ nguyên **114.642 ô có 0 yêu cầu** để không làm sai lệch WAPE ở Q2). Tích hợp đồng bộ: `total_requests`, `completed_trips`, `rider_cancels`, `driver_cancels`, `no_driver_requests`, `est_demand_100pct`, các tỷ lệ `FR/RCR/DCR/NDR` (trả `NULL` khi mẫu số = 0), **Cung giờ-tài xế hiệu dụng `effective_driver_hours` ($S_{z,h}$)** & `active_drivers_count` tính theo giao phút chính xác từ `driver_shifts`, `demand_supply_ratio` (`DSR`), thời tiết, ngập lụt, sự kiện và lịch Tết/Lễ. |
-| **3** | `driver_cohort.parquet` | **8.400 dòng × 43 cột** *(0,78 MB)* | **Q3, Q6** | Bảng cấp từng tài xế gồm `join_month`, `home_zone_type`, `is_new_driver_2024_2025` (**5.400 tài xế mới 2024–2025** & 3.000 tài xế cũ 2019–2023), `is_never_activated` (**11 tài xế** chưa từng chạy), chỉ số 2 tuần đầu riêng cho tài xế mới (`shifts_w1_2`, `online_hours_w1_2`, `geph_w1_2`, `incentive_w1_2`, `incentive_share_w1_2` — tránh ngược nhân quả & tránh lẫn tài xế cũ), `last_shift_date`, `tenure_days`, `days_since_last_shift`, cờ kiểm duyệt phải (`survival_event_30d`) và biến rời bỏ chuẩn BG1: **`is_churned` (30 ngày = 34,78% trên 8.103 tài xế đủ điều kiện)** kèm sẵn biến kiểm tra độ nhạy **45 ngày (34,03%)**, **60 ngày (33,23%)** và **`is_resurrected_30d` (chỉ 86 tài xế = 1,03% quay lại sau nghỉ ≥ 30 ngày — khẳng định ngưỡng 30 ngày rất sát thực tiễn vận hành!)**. |
+| **1** | `trips_clean.parquet` | **2.051.473 dòng × 48 cột** *(63,58 MB)* | **Q1, Q3, Q4** | Yêu cầu đặt xe sạch & khử trùng, gắn đầy đủ khu vực (`zone_type`, `weather_area`, `is_flood_prone_zone`), thời tiết (`rain_mm`, `temp_c`, `is_rain`), sự kiện (`is_event`, `is_event_dispersal`), lịch Lễ/Tết (`is_tet`, `is_holiday`), `bucket_3h` (`B0–B7`), `season` (`Mùa mưa`/`Mùa khô`), tách sạch đặc trưng lúc đặt xe cho Q4 và 6 cờ kiểm toán. |
+| **2** | `zone_hour_panel.parquet` | **526.320 dòng × 51 cột** *(14,19 MB)* | **Q1, Q2, Q5, Q7, Q8** | Lưới đầy đủ `30 khu vực × 731 ngày × 24 giờ` (bảo toàn **114.642 ô có 0 yêu cầu** để không làm sai lệch WAPE Q2). Tích hợp tổng yêu cầu, hoàn thành, khách hủy, tài xế hủy, không có tài xế, `est_demand_100pct`, `FR/RCR/DCR/NDR`, cung tài xế theo giao phút (`effective_driver_hours`, `active_drivers_count`), mưa, ngập, sự kiện và Tết/Lễ. |
+| **3** | `driver_cohort.parquet` | **8.400 dòng × 43 cột** *(0,78 MB)* | **Q3, Q6** | Bảng cấp từng tài xế tách rõ **5.400 tài xế mới 2024–2025** (kèm 11 tài xế chưa kích hoạt) vs 3.000 tài xế cũ, đủ chỉ số 2 tuần đầu (`geph_w1_2`, `incentive_w1_2`, `incentive_share_w1_2`), `last_shift_date`, `tenure_days` và trạng thái rời bỏ chuẩn BG1: **`is_churned` (30 ngày = `34,78%` trên 8.103 tài xế đủ điều kiện)** kèm kiểm tra độ nhạy **45 ngày (`34,03%`)**, **60 ngày (`33,23%`)** và tỷ lệ quay lại sau nghỉ ≥ 30 ngày chỉ **`1,03%`** (`86` tài xế). |

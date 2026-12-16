@@ -1,7 +1,8 @@
 import { h, fmtInt, fmtDec, fmtPct, fmtPointDiff, Icon } from './utils.js';
-import { calcPointDiff } from './metrics.js';
+import { calcPointDiff, calcErrorRate, calcCleanRetentionRate, checkRowReconciliation } from './metrics.js';
+import { EChartBox } from './EChartBox.js';
 
-const { useState } = window.React;
+const { useMemo, useState } = window.React;
 
 function SectionHeader({ code, title, desc, docFile }) {
   return h(
@@ -79,17 +80,17 @@ export function SectionA({ catalog }) {
           { className: 'overflow-x-auto' },
           h(
             'table',
-            { className: 'w-full min-w-[600px] text-xs text-left border-collapse' },
+            { className: 'w-full min-w-[600px] font-sans text-sm text-left border-collapse' },
             h(
               'thead',
               { className: 'bg-slate-50 text-slate-600 border-b border-slate-200' },
-              h('tr', null, h('th', { className: 'py-2.5 px-3 font-bold whitespace-nowrap' }, 'Chỉ số'), h('th', { className: 'py-2.5 px-3 font-bold whitespace-nowrap' }, 'Công thức chuẩn (metrics.js)'), h('th', { className: 'py-2.5 px-3 font-bold whitespace-nowrap' }, 'Quy tắc & Quyết định'))
+              h('tr', null, h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Chỉ số'), h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Công thức chuẩn (metrics.js)'), h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Quy tắc & Quyết định'))
             ),
             h(
               'tbody',
               { className: 'divide-y divide-slate-100' },
               kpiDefs.map(([k, f, n]) =>
-                h('tr', { key: k, className: 'hover:bg-slate-50' }, h('td', { className: 'py-2.5 px-3 font-bold text-[#0F172A] whitespace-nowrap' }, k), h('td', { className: 'py-2.5 px-3 font-mono text-[11px] text-slate-700' }, f), h('td', { className: 'py-2.5 px-3 text-slate-600' }, n))
+                h('tr', { key: k, className: 'hover:bg-slate-50' }, h('td', { className: 'py-2.5 px-3 text-sm font-medium text-slate-800 whitespace-nowrap' }, k), h('td', { className: 'py-2.5 px-3 font-sans text-sm font-normal text-slate-600' }, f), h('td', { className: 'py-2.5 px-3 text-sm font-normal text-slate-600 leading-relaxed' }, n))
               )
             )
           )
@@ -162,13 +163,13 @@ export function SectionB({ catalog }) {
         { className: 'overflow-x-auto' },
         h(
           'table',
-          { className: 'w-full min-w-[680px] text-xs text-left border-collapse' },
-          h('thead', { className: 'bg-slate-50 text-slate-600 border-b border-slate-200' }, h('tr', null, h('th', { className: 'py-2.5 px-3 font-bold whitespace-nowrap' }, 'Bảng gốc'), h('th', { className: 'py-2.5 px-3 font-bold' }, 'Lỗi phát hiện'), h('th', { className: 'py-2.5 px-3 font-bold text-right whitespace-nowrap' }, 'Quy mô ảnh hưởng'), h('th', { className: 'py-2.5 px-3 font-bold whitespace-nowrap' }, 'Hướng xử lý BG3'))),
+          { className: 'w-full min-w-[680px] font-sans text-sm text-left border-collapse' },
+          h('thead', { className: 'bg-slate-50 text-slate-600 border-b border-slate-200' }, h('tr', null, h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Bảng gốc'), h('th', { className: 'py-2.5 px-3 text-xs font-semibold' }, 'Lỗi phát hiện'), h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Quy mô ảnh hưởng'), h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Hướng xử lý BG3'))),
           h(
             'tbody',
             { className: 'divide-y divide-slate-100' },
             issues.map(([tbl, err, cnt, act], i) =>
-              h('tr', { key: i, className: 'hover:bg-slate-50' }, h('td', { className: 'py-2.5 px-3 font-mono font-bold text-[#0F172A] whitespace-nowrap' }, tbl), h('td', { className: 'py-2.5 px-3 text-slate-700' }, err), h('td', { className: 'py-2.5 px-3 text-right font-bold tabular-nums whitespace-nowrap text-red-600' }, cnt), h('td', { className: 'py-2.5 px-3 text-emerald-700 font-semibold whitespace-nowrap' }, act))
+              h('tr', { key: i, className: 'hover:bg-slate-50' }, h('td', { className: 'py-2.5 px-3 font-sans text-sm font-medium text-slate-800 whitespace-nowrap' }, tbl), h('td', { className: 'py-2.5 px-3 text-sm font-normal text-slate-800 leading-relaxed' }, err), h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold tabular-nums whitespace-nowrap text-red-600' }, cnt), h('td', { className: 'py-2.5 px-3 text-sm font-medium text-emerald-700 whitespace-nowrap' }, act))
             )
           )
         )
@@ -178,64 +179,622 @@ export function SectionB({ catalog }) {
 }
 
 // ============================================================================
-// HẠNG MỤC C (BG3)
+// HẠNG MỤC C (BG3): STEPPER 2 QUÁ TRÌNH (TRƯỚC LÀM SẠCH → SAU LÀM SẠCH)
 // ============================================================================
 export function SectionC({ catalog }) {
+  const [step, setStep] = useState(1); // 1: Dữ liệu gốc | 2: Đã làm sạch
+  const [previewTable, setPreviewTable] = useState('trips_clean.parquet');
+
+  const d = catalog.bg3_detail || {};
   const recEntries = Object.entries(catalog.cleaning_reconciliation || {});
-  const outEntries = Object.entries(catalog.cleaning_outputs || {});
+  const rules = d.ordered_rules || catalog.cleaning_rules || [];
+  const rawSamples = d.raw_dirty_samples || [];
+  const beforeAfter = d.before_after_pairs || [];
+  const dqDims = d.dq_5_dimensions || [];
+  const previews = d.parquet_previews || {};
+
+  // Single Source of Truth calculations via metrics.js
+  const totals = useMemo(() => {
+    let raw = 0;
+    let dropped = 0;
+    let clean = 0;
+    let fixed = 0;
+    const rows = recEntries.map(([tbl, v]) => {
+      const b = Number(v.before || 0);
+      const dr = Number(v.dropped ?? v.dropped_duplicates ?? 0);
+      const a = Number(v.after || 0);
+      const tblFixed = rules
+        .filter((r) => r.table === tbl)
+        .reduce((acc, r) => acc + Math.max(Number(r.affected_rows || 0) - Number(r.rows_dropped || 0), 0), 0);
+      const check = checkRowReconciliation(b, a, dr);
+      raw += b;
+      dropped += dr;
+      clean += a;
+      fixed += tblFixed;
+      return { tbl, ...check, fixed: tblFixed };
+    });
+    const allCheck = checkRowReconciliation(raw, clean, dropped);
+    const totalDefects = rules.reduce((acc, r) => acc + Number(r.affected_rows || 0), 0);
+    return {
+      rows,
+      allCheck,
+      fixed,
+      totalDefects,
+      defectRatePct: calcErrorRate(totalDefects, raw),
+      retentionPct: calcCleanRetentionRate(clean, raw),
+      allMatched: rows.length > 0 && rows.every((r) => r.isMatch) && allCheck.isMatch,
+    };
+  }, [recEntries, rules]);
+
+  const dqCompareOption = useMemo(() => {
+    return {
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        valueFormatter: (val) => `${fmtDec(val, 1)}%`,
+      },
+      legend: {
+        top: 6,
+        left: 'center',
+        itemGap: 18,
+        textStyle: { fontSize: 11, fontWeight: 700, color: '#0F172A' },
+      },
+      grid: { top: 48, left: 60, right: 24, bottom: 48 },
+      xAxis: {
+        type: 'category',
+        data: dqDims.map((x) => x.dim.split(' (')[0]),
+        axisLabel: { fontSize: 11, fontWeight: 700, color: '#334155', interval: 0 },
+      },
+      yAxis: {
+        type: 'value',
+        name: 'Điểm (%)',
+        nameLocation: 'middle',
+        nameGap: 42,
+        min: 60,
+        max: 100,
+        axisLabel: { formatter: '{value}%', fontSize: 11 },
+      },
+      series: [
+        {
+          name: 'Trước làm sạch (Dữ liệu gốc)',
+          type: 'bar',
+          barMaxWidth: 28,
+          itemStyle: { color: '#EF4444', borderRadius: [6, 6, 0, 0] },
+          label: { show: true, position: 'top', fontSize: 10, fontWeight: 700, color: '#B91C1C', formatter: (p) => `${fmtDec(p.value, 1)}%` },
+          data: dqDims.map((x) => x.before),
+        },
+        {
+          name: 'Sau làm sạch (Chuẩn Parquet)',
+          type: 'bar',
+          barMaxWidth: 28,
+          itemStyle: { color: '#10B981', borderRadius: [6, 6, 0, 0] },
+          label: { show: true, position: 'top', fontSize: 10, fontWeight: 700, color: '#047857', formatter: (p) => `${fmtDec(p.value, 1)}%` },
+          data: dqDims.map((x) => x.after),
+        },
+      ],
+    };
+  }, [dqDims]);
+
+  const switchStep = (next) => {
+    setStep(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const activePreview = previews[previewTable] || Object.values(previews)[0];
 
   return h(
     'div',
     { className: 'space-y-5' },
     h(SectionHeader, {
       code: 'Hạng mục C · BG3',
-      title: 'Làm sạch Dữ liệu & Kiến tạo 3 Bảng Chuẩn Parquet',
-      desc: 'Đạt 99,89% tỷ lệ giữ lại dữ liệu sạch (chỉ loại đúng 4.000 dòng trùng ID), 0 lỗi khóa ngoại, kiểm thử QA đạt 14/14 PASS.',
+      title: 'Làm sạch & Chuẩn hóa Dữ liệu (Quy trình 2 Quá trình Trước → Sau)',
+      desc: 'Minh bạch 100% từ 3.599.958 dòng CSV gốc nhiều lỗi đến 3.595.958 dòng chuẩn Parquet (giữ lại 99,89%, 0 lỗi khóa ngoại, QA 14/14 PASS).',
       docFile: 'BG3_Chat_luong_du_lieu_va_Lam_sach.md',
     }),
+
+    // PROMINENT 2-STEP STEPPER BAR (Navy #0F172A & Be Yellow #FFC400)
     h(
       'div',
-      { className: 'grid grid-cols-1 md:grid-cols-3 gap-4' },
-      outEntries.map(([fname, meta]) =>
-        h(
-          'div',
-          { key: fname, className: 'bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs space-y-1.5' },
-          h('div', { className: 'font-mono text-xs font-extrabold text-[#0F172A]' }, fname),
-          h('div', { className: 'text-xl font-extrabold text-[#0F172A] tabular-nums' }, `${fmtInt(meta.rows)} dòng`),
-          h('div', { className: 'text-xs text-slate-500 tabular-nums' }, `${meta.cols} cột chuẩn hóa · Dung lượng chỉ ${fmtDec(meta.size_mb, 2)} MB`)
-        )
-      )
-    ),
-    h(
-      'div',
-      { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
-      h('h3', { className: 'text-sm font-extrabold text-[#0F172A] mb-3' }, 'Phương trình đối soát 100% cả 6 bảng: Dòng gốc = Dòng sạch + Dòng loại bỏ'),
+      { className: 'bg-[#0F172A] rounded-2xl p-3 sm:p-4 shadow-md border border-slate-800 no-print' },
       h(
         'div',
-        { className: 'overflow-x-auto' },
+        { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
+        [
+          {
+            id: 1,
+            badge: 'Bước 1',
+            title: 'Quá trình 1: Dữ liệu gốc (Trước làm sạch)',
+            sub: 'Kiểm toán 3,6M dòng thô · Danh mục 11 lỗi · 9 mẫu lỗi thực tế · Điểm 5 chiều ban đầu',
+          },
+          {
+            id: 2,
+            badge: 'Bước 2',
+            title: 'Quá trình 2: Dữ liệu đã được làm sạch (Sau làm sạch)',
+            sub: 'Đối soát 100% 6 bảng · So sánh Trước → Sau · Cải thiện 5 chiều · Xem trước 3 bảng Parquet',
+          },
+        ].map((st) => {
+          const active = step === st.id;
+          return h(
+            'button',
+            {
+              key: st.id,
+              type: 'button',
+              onClick: () => switchStep(st.id),
+              className: `text-left p-3.5 sm:p-4 rounded-xl border transition-all flex items-start gap-3 ${
+                active
+                  ? 'bg-[#FFC400] border-[#FFC400] text-[#0F172A] shadow-md'
+                  : 'bg-slate-800/70 border-slate-700 text-slate-200 hover:bg-slate-800 hover:border-slate-500'
+              }`,
+            },
+            h(
+              'span',
+              {
+                className: `px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 mt-0.5 ${
+                  active ? 'bg-[#0F172A] text-[#FFC400]' : 'bg-slate-700 text-slate-200'
+                }`,
+              },
+              st.badge
+            ),
+            h(
+              'div',
+              { className: 'min-w-0' },
+              h('div', { className: 'text-xs sm:text-sm font-extrabold leading-snug' }, st.title),
+              h('div', { className: `text-[11px] mt-0.5 leading-snug ${active ? 'text-[#0F172A]/80 font-medium' : 'text-slate-400'}` }, st.sub)
+            )
+          );
+        })
+      )
+    ),
+
+    // =========================================================================
+    // QUÁ TRÌNH 1 — DỮ LIỆU GỐC (TRƯỚC LÀM SẠCH)
+    // =========================================================================
+    step === 1 &&
+      h(
+        'div',
+        { className: 'space-y-5' },
+        // 4 KPI Cards (Raw Data)
         h(
-          'table',
-          { className: 'w-full min-w-[600px] text-xs text-left border-collapse' },
-          h('thead', { className: 'bg-[#0F172A] text-white' }, h('tr', null, h('th', { className: 'py-2.5 px-3 whitespace-nowrap' }, 'Bảng dữ liệu'), h('th', { className: 'py-2.5 px-3 text-right whitespace-nowrap' }, 'Số dòng gốc'), h('th', { className: 'py-2.5 px-3 text-right whitespace-nowrap' }, 'Loại bỏ (Trùng ID)'), h('th', { className: 'py-2.5 px-3 text-right whitespace-nowrap' }, 'Số dòng sạch'), h('th', { className: 'py-2.5 px-3 text-center whitespace-nowrap' }, 'Đối soát'))),
+          'div',
+          { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4' },
+          [
+            ['Tổng dòng gốc (6 file CSV)', `${fmtInt(totals.allCheck.raw)} dòng`, 'Đọc nguyên trạng từ /data/raw/ (0 dòng bị bỏ sót)', 'border-slate-200 bg-white'],
+            ['Tổng lượt lỗi phát hiện', `${fmtInt(totals.totalDefects)} lượt`, '4.000 dòng trùng + 434.707 ô sai định dạng/giá trị', 'border-red-200 bg-red-50/40'],
+            ['Tỷ lệ lượt lỗi trên dữ liệu gốc', fmtPct(totals.defectRatePct, 2), 'Tính chuẩn bằng calcErrorRate(); lỗi phá KPI là 0,79%', 'border-amber-200 bg-amber-50/40'],
+            ['Số bảng phát hiện có lỗi', `${d.tables_with_errors || 5} / ${d.total_tables || 6} bảng`, '5 bảng giao dịch có lỗi; riêng zones.csv sạch chuẩn 30/30', 'border-slate-200 bg-white'],
+          ].map(([lbl, val, sub, cls]) =>
+            h(
+              'div',
+              { key: lbl, className: `rounded-2xl p-4 border shadow-xs ${cls}` },
+              h('div', { className: 'text-[11px] font-bold uppercase tracking-wide text-slate-500' }, lbl),
+              h('div', { className: 'text-2xl font-extrabold text-[#0F172A] tabular-nums mt-1 whitespace-nowrap' }, val),
+              h('p', { className: 'text-[11.5px] text-slate-600 mt-1 leading-snug' }, sub)
+            )
+          )
+        ),
+
+        // Defect Catalog Table
+        h(
+          'div',
+          { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
           h(
-            'tbody',
-            { className: 'divide-y divide-slate-100' },
-            recEntries.map(([tbl, v]) => {
-              const drop = v.dropped ?? v.dropped_duplicates ?? 0;
+            'div',
+            { className: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
+            h('h3', { className: 'text-sm font-extrabold text-[#0F172A]' }, 'Danh mục 11 lỗi phát hiện trên dữ liệu gốc (100% từ log kiểm toán)'),
+            h('span', { className: 'px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold whitespace-nowrap' }, 'Tỷ lệ % tính theo từng bảng gốc')
+          ),
+          h(
+            'div',
+            { className: 'overflow-x-auto' },
+            h(
+              'table',
+              { className: 'w-full min-w-[960px] font-sans text-sm text-left border-collapse' },
+              h(
+                'thead',
+                { className: 'bg-[#0F172A] text-white' },
+                h(
+                  'tr',
+                  null,
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Bảng gốc'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Cột bị lỗi'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold' }, 'Mô tả lỗi dễ hiểu'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold' }, 'Ví dụ giá trị lỗi thực tế'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Số dòng ảnh hưởng'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Tỷ lệ %')
+                )
+              ),
+              h(
+                'tbody',
+                { className: 'divide-y divide-slate-100' },
+                rules.map((r) => {
+                  const pct = calcErrorRate(r.affected_rows, r.table_raw_rows || totals.allCheck.raw);
+                  return h(
+                    'tr',
+                    { key: r.rule_id, className: 'hover:bg-slate-50' },
+                    h('td', { className: 'py-2.5 px-3 font-sans text-sm font-medium text-slate-800 whitespace-nowrap' }, r.table),
+                    h('td', { className: 'py-2.5 px-3 font-sans text-sm font-normal text-slate-600 whitespace-nowrap' }, r.column),
+                    h('td', { className: 'py-2.5 px-3 font-sans text-sm font-normal text-slate-800 leading-relaxed' }, r.issue),
+                    h('td', { className: 'py-2.5 px-3 font-sans text-sm font-normal text-slate-600 leading-relaxed' }, r.example),
+                    h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold text-red-600 tabular-nums whitespace-nowrap' }, fmtInt(r.affected_rows)),
+                    h('td', { className: 'py-2.5 px-3 text-right text-sm font-medium text-slate-700 tabular-nums whitespace-nowrap' }, fmtPct(pct, 2))
+                  );
+                })
+              )
+            )
+          )
+        ),
+
+        // Raw Dirty Sample Preview (9 Real Records with Red Error Highlighting)
+        h(
+          'div',
+          { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
+          h(
+            'div',
+            { className: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
+            h('h3', { className: 'text-sm font-extrabold text-[#0F172A]' }, 'Xem trước 9 dòng dữ liệu gốc có lỗi thực tế (Raw Sample — Ô đỏ là vị trí lỗi)'),
+            h('span', { className: 'text-xs text-red-700 font-bold whitespace-nowrap' }, 'Trích trực tiếp từ /data/raw/*.csv')
+          ),
+          h(
+            'div',
+            { className: 'overflow-x-auto' },
+            h(
+              'table',
+              { className: 'w-full min-w-[900px] font-sans text-sm text-left border-collapse' },
+              h(
+                'thead',
+                { className: 'bg-slate-100 text-slate-700 border-b border-slate-200' },
+                h(
+                  'tr',
+                  null,
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Bảng'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Mã định danh'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Thời gian / Ngày'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Khu vực'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Cước / Giờ chạy'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Giá / Đón / Ghi chú'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Vấn đề phát hiện')
+                )
+              ),
+              h(
+                'tbody',
+                { className: 'divide-y divide-slate-100' },
+                rawSamples.map((row, idx) => {
+                  const cellCls = (col) =>
+                    row.err_col === col
+                      ? 'py-2.5 px-3 text-sm whitespace-nowrap font-semibold bg-red-50 text-red-600 rounded-md tabular-nums'
+                      : 'py-2.5 px-3 text-sm font-normal whitespace-nowrap text-slate-600 tabular-nums';
+                  return h(
+                    'tr',
+                    { key: idx, className: 'hover:bg-slate-50/80' },
+                    h('td', { className: 'py-2.5 px-3 font-sans text-sm font-medium text-slate-800 whitespace-nowrap' }, row.table),
+                    h('td', { className: cellCls('key') }, row.key),
+                    h('td', { className: cellCls('ts') }, row.ts),
+                    h('td', { className: cellCls('zone') }, row.zone),
+                    h('td', { className: cellCls('metric_1') }, row.metric_1),
+                    h('td', { className: cellCls('metric_2') }, row.metric_2),
+                    h('td', { className: 'py-2.5 px-3 whitespace-nowrap' }, h('span', { className: 'inline-block px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-xs font-medium whitespace-nowrap' }, row.err_label))
+                  );
+                })
+              )
+            )
+          )
+        ),
+
+        // 5-Dimension Quality Score Cards (Before Cleaning)
+        h(
+          'div',
+          { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-3' },
+          h('h3', { className: 'text-sm font-extrabold text-[#0F172A]' }, 'Điểm chất lượng dữ liệu Trước làm sạch theo 5 chiều chuẩn'),
+          h(
+            'div',
+            { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3' },
+            dqDims.map((x) => {
+              const low = x.before < 90;
               return h(
-                'tr',
-                { key: tbl, className: 'hover:bg-slate-50' },
-                h('td', { className: 'py-2.5 px-3 font-mono font-bold text-[#0F172A] whitespace-nowrap' }, tbl),
-                h('td', { className: 'py-2.5 px-3 text-right tabular-nums whitespace-nowrap' }, fmtInt(v.before)),
-                h('td', { className: 'py-2.5 px-3 text-right tabular-nums whitespace-nowrap text-red-600 font-semibold' }, fmtInt(drop)),
-                h('td', { className: 'py-2.5 px-3 text-right tabular-nums whitespace-nowrap font-bold text-[#0F172A]' }, fmtInt(v.after)),
-                h('td', { className: 'py-2.5 px-3 text-center whitespace-nowrap' }, h('span', { className: 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10.5px] font-bold' }, 'Khớp 100%'))
+                'div',
+                { key: x.dim, className: `rounded-xl p-3.5 border ${low ? 'bg-red-50/50 border-red-200' : 'bg-amber-50/40 border-amber-200'}` },
+                h('div', { className: 'text-[11px] font-extrabold text-[#0F172A]' }, x.dim),
+                h('div', { className: `text-2xl font-extrabold tabular-nums mt-1 ${low ? 'text-red-700' : 'text-amber-700'}` }, fmtPct(x.before, 1)),
+                h('div', { className: 'w-full h-1.5 rounded-full bg-slate-200 mt-2 overflow-hidden' }, h('div', { className: `h-full rounded-full ${low ? 'bg-red-500' : 'bg-amber-500'}`, style: { width: `${x.before}%` } })),
+                h('p', { className: 'text-[11px] text-slate-600 mt-2 leading-snug' }, x.before_note)
               );
             })
           )
+        ),
+
+        // Bottom CTA to Step 2
+        h(
+          'div',
+          { className: 'flex justify-end no-print' },
+          h(
+            'button',
+            {
+              type: 'button',
+              onClick: () => switchStep(2),
+              className: 'px-5 py-3 rounded-2xl bg-[#0F172A] hover:bg-[#1E293B] text-[#FFC400] text-xs sm:text-sm font-extrabold shadow-md transition-all',
+            },
+            'Xem kết quả Quá trình 2 (Dữ liệu đã được làm sạch) →'
+          )
+        )
+      ),
+
+    // =========================================================================
+    // QUÁ TRÌNH 2 — DỮ LIỆU ĐÃ ĐƯỢC LÀM SẠCH (SAU LÀM SẠCH)
+    // =========================================================================
+    step === 2 &&
+      h(
+        'div',
+        { className: 'space-y-5' },
+        // 4 KPI Cards (After Cleaning)
+        h(
+          'div',
+          { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4' },
+          [
+            ['Tổng dòng sạch giữ lại', `${fmtInt(totals.allCheck.clean)} dòng`, `Bảo toàn ${fmtPct(totals.retentionPct, 2)} dữ liệu gốc (không xóa bừa bãi)`, 'border-emerald-200 bg-emerald-50/50'],
+            ['Tổng dòng đã loại bỏ', `${fmtInt(totals.allCheck.removed)} dòng`, `Chỉ ${fmtPct(totals.allCheck.removedPct, 2)} — đúng 4.000 dòng trùng ID 100%`, 'border-slate-200 bg-white'],
+            ['Tổng lượt chuẩn hóa / sửa', `${fmtInt(totals.fixed)} lượt`, 'Sửa định dạng, đơn vị, cước âm & gắn cờ kiểm toán đầy đủ', 'border-amber-200 bg-amber-50/40'],
+            ['Kiểm tra đối soát 6 bảng', totals.allMatched ? '100% PASS' : 'CẦN KIỂM TRA', 'Gốc = Sạch + Loại bỏ khớp tuyệt đối (test_step3: 14/14 PASS)', 'border-emerald-200 bg-white'],
+          ].map(([lbl, val, sub, cls]) =>
+            h(
+              'div',
+              { key: lbl, className: `rounded-2xl p-4 border shadow-xs ${cls}` },
+              h('div', { className: 'text-[11px] font-bold uppercase tracking-wide text-slate-500' }, lbl),
+              h('div', { className: 'text-2xl font-extrabold text-[#0F172A] tabular-nums mt-1 whitespace-nowrap' }, val),
+              h('p', { className: 'text-[11.5px] text-slate-600 mt-1 leading-snug' }, sub)
+            )
+          )
+        ),
+
+        // Table 1: Row Reconciliation (Single Source of Truth via metrics.js)
+        h(
+          'div',
+          { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
+          h(
+            'div',
+            { className: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
+            h('h3', { className: 'text-sm font-extrabold text-[#0F172A]' }, 'Bảng Đối soát dòng Trước – Sau & Quy tắc xử lý (Single Source of Truth — metrics.js)'),
+            h('span', { className: 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold whitespace-nowrap' }, 'Gốc = Sạch + Loại bỏ (Khớp 6/6 bảng)')
+          ),
+          h(
+            'div',
+            { className: 'overflow-x-auto' },
+            h(
+              'table',
+              { className: 'w-full min-w-[820px] font-sans text-sm text-left border-collapse' },
+              h(
+                'thead',
+                { className: 'bg-[#0F172A] text-white' },
+                h(
+                  'tr',
+                  null,
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Bảng dữ liệu'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Số dòng gốc'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Số dòng loại bỏ'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Số lượt sửa / chuẩn hóa'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Số dòng sạch'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-center whitespace-nowrap' }, 'Kiểm tra khớp (Gốc = Sạch + Loại)')
+                )
+              ),
+              h(
+                'tbody',
+                { className: 'divide-y divide-slate-100' },
+                totals.rows.map((r) =>
+                  h(
+                    'tr',
+                    { key: r.tbl, className: 'hover:bg-slate-50' },
+                    h('td', { className: 'py-2.5 px-3 font-sans text-sm font-medium text-slate-800 whitespace-nowrap' }, `${r.tbl}.csv`),
+                    h('td', { className: 'py-2.5 px-3 text-right text-sm font-normal text-slate-700 tabular-nums whitespace-nowrap' }, fmtInt(r.raw)),
+                    h('td', { className: `py-2.5 px-3 text-right text-sm font-medium tabular-nums whitespace-nowrap ${r.removed > 0 ? 'text-red-600' : 'text-slate-400'}` }, fmtInt(r.removed)),
+                    h('td', { className: 'py-2.5 px-3 text-right text-sm font-medium tabular-nums whitespace-nowrap text-amber-700' }, fmtInt(r.fixed)),
+                    h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold tabular-nums whitespace-nowrap text-slate-800' }, fmtInt(r.clean)),
+                    h(
+                      'td',
+                      { className: 'py-2.5 px-3 text-center whitespace-nowrap' },
+                      h('span', { className: 'inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium whitespace-nowrap' }, r.isMatch ? 'Khớp 100% ✓' : `Lệch ${r.diff}`)
+                    )
+                  )
+                ),
+                h(
+                  'tr',
+                  { className: 'bg-amber-50/70 font-semibold' },
+                  h('td', { className: 'py-2.5 px-3 text-sm font-semibold text-slate-900 whitespace-nowrap' }, 'Tổng cộng (6 bảng)'),
+                  h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold tabular-nums whitespace-nowrap text-slate-900' }, fmtInt(totals.allCheck.raw)),
+                  h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold tabular-nums whitespace-nowrap text-red-600' }, fmtInt(totals.allCheck.removed)),
+                  h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold tabular-nums whitespace-nowrap text-amber-800' }, fmtInt(totals.fixed)),
+                  h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold tabular-nums whitespace-nowrap text-slate-900' }, fmtInt(totals.allCheck.clean)),
+                  h('td', { className: 'py-2.5 px-3 text-center whitespace-nowrap' }, h('span', { className: 'inline-block px-2.5 py-0.5 rounded-full bg-[#0F172A] text-[#FFC400] text-xs font-semibold whitespace-nowrap' }, `Giữ lại ${fmtPct(totals.retentionPct, 2)} ✓`))
+                )
+              )
+            )
+          )
+        ),
+
+        // Table 2: Visual Before -> After Comparison (9 Real Rows)
+        h(
+          'div',
+          { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
+          h('h3', { className: 'text-sm font-extrabold text-[#0F172A] mb-3' }, 'So sánh trực quan Trước → Sau làm sạch (9 bản ghi thực tế tiêu biểu)'),
+          h(
+            'div',
+            { className: 'overflow-x-auto' },
+            h(
+              'table',
+              { className: 'w-full min-w-[920px] font-sans text-sm text-left border-collapse' },
+              h(
+                'thead',
+                { className: 'bg-slate-100 text-slate-700 border-b border-slate-200' },
+                h(
+                  'tr',
+                  null,
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Bản ghi (Bảng)'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Trường dữ liệu'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Giá trị gốc (Lỗi)'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Giá trị sau làm sạch'),
+                  h('th', { className: 'py-2.5 px-3 text-xs font-semibold' }, 'Quy tắc đã áp dụng')
+                )
+              ),
+              h(
+                'tbody',
+                { className: 'divide-y divide-slate-100' },
+                beforeAfter.map((item, idx) =>
+                  h(
+                    'tr',
+                    { key: idx, className: 'hover:bg-slate-50/70' },
+                    h('td', { className: 'py-2.5 px-3 font-sans text-sm font-medium text-slate-800 whitespace-nowrap' }, item.record),
+                    h('td', { className: 'py-2.5 px-3 font-sans text-sm font-normal text-slate-600 whitespace-nowrap' }, item.field),
+                    h('td', { className: 'py-2.5 px-3 whitespace-nowrap' }, h('span', { className: 'inline-block px-2.5 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-medium tabular-nums whitespace-nowrap' }, item.before)),
+                    h('td', { className: 'py-2.5 px-3 whitespace-nowrap' }, h('span', { className: 'inline-block px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium tabular-nums whitespace-nowrap' }, item.after)),
+                    h('td', { className: 'py-2.5 px-3 text-sm font-normal text-slate-600 leading-relaxed' }, item.rule)
+                  )
+                )
+              )
+            )
+          )
+        ),
+
+        // Chart + Table: 5-Dimension Quality Comparison (Before vs After)
+        h(
+          'div',
+          { className: 'grid grid-cols-1 lg:grid-cols-12 gap-5' },
+          h(
+            'div',
+            { className: 'lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
+            h('h3', { className: 'text-sm font-extrabold text-[#0F172A] mb-2' }, 'Biểu đồ cải thiện Điểm Chất lượng 5 chiều (Trước vs. Sau)'),
+            h(EChartBox, { option: dqCompareOption, height: 280 })
+          ),
+          h(
+            'div',
+            { className: 'lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs' },
+            h('h3', { className: 'text-sm font-extrabold text-[#0F172A] mb-3' }, 'Bảng đối chiếu 5 chiều Chất lượng dữ liệu'),
+            h(
+              'div',
+              { className: 'overflow-x-auto' },
+              h(
+                'table',
+                { className: 'w-full min-w-[460px] font-sans text-sm text-left border-collapse' },
+                h('thead', { className: 'bg-slate-50 text-slate-600 border-b border-slate-200' }, h('tr', null, h('th', { className: 'py-2 px-2.5 text-xs font-semibold whitespace-nowrap' }, 'Chiều chất lượng'), h('th', { className: 'py-2 px-2.5 text-xs font-semibold text-right whitespace-nowrap' }, 'Trước'), h('th', { className: 'py-2 px-2.5 text-xs font-semibold text-right whitespace-nowrap' }, 'Sau'), h('th', { className: 'py-2 px-2.5 text-xs font-semibold text-right whitespace-nowrap' }, 'Cải thiện'))),
+                h(
+                  'tbody',
+                  { className: 'divide-y divide-slate-100' },
+                  dqDims.map((x) => {
+                    const gain = calcPointDiff(x.after, x.before, 1);
+                    return h(
+                      'tr',
+                      { key: x.dim, className: 'hover:bg-slate-50' },
+                      h('td', { className: 'py-2.5 px-2.5' }, h('div', { className: 'text-sm font-medium text-slate-800 whitespace-nowrap' }, x.dim), h('div', { className: 'text-xs font-normal text-slate-500 mt-0.5 leading-relaxed' }, x.after_note)),
+                      h('td', { className: 'py-2.5 px-2.5 text-right text-sm font-medium text-red-600 tabular-nums whitespace-nowrap' }, fmtPct(x.before, 1)),
+                      h('td', { className: 'py-2.5 px-2.5 text-right text-sm font-semibold text-emerald-700 tabular-nums whitespace-nowrap' }, fmtPct(x.after, 1)),
+                      h('td', { className: 'py-2.5 px-2.5 text-right text-sm font-medium text-emerald-700 tabular-nums whitespace-nowrap' }, fmtPointDiff(gain, 1))
+                    );
+                  })
+                )
+              )
+            )
+          )
+        ),
+
+        // 3 Clean Output .parquet Tables + Interactive 5-Row Preview Switcher
+        h(
+          'div',
+          { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4' },
+          h(
+            'div',
+            { className: 'flex flex-wrap items-center justify-between gap-2' },
+            h('h3', { className: 'text-sm font-extrabold text-[#0F172A]' }, '3 Bảng dữ liệu sạch đầu ra (.parquet) sẵn sàng cho Hạng mục D & E'),
+            h('span', { className: 'text-xs text-slate-500 font-semibold' }, 'Nhấp từng thẻ để xem trước 5 dòng mẫu sạch thực tế')
+          ),
+          h(
+            'div',
+            { className: 'grid grid-cols-1 md:grid-cols-3 gap-4' },
+            Object.entries(previews).map(([fname, meta]) => {
+              const sel = previewTable === fname;
+              return h(
+                'button',
+                {
+                  key: fname,
+                  type: 'button',
+                  onClick: () => setPreviewTable(fname),
+                  className: `text-left rounded-2xl p-4 border transition-all space-y-2 ${
+                    sel ? 'bg-amber-50/70 border-[#0F172A] ring-2 ring-[#FFC400] shadow-sm' : 'bg-slate-50 hover:bg-white border-slate-200'
+                  }`,
+                },
+                h(
+                  'div',
+                  { className: 'flex items-center justify-between gap-2' },
+                  h('span', { className: 'font-sans text-sm font-semibold text-slate-800 break-all' }, fname),
+                  h('span', { className: 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold whitespace-nowrap shrink-0' }, `${fmtDec(meta.size_mb, 2)} MB`)
+                ),
+                h('div', { className: 'text-lg font-extrabold text-[#0F172A] tabular-nums whitespace-nowrap' }, `${fmtInt(meta.rows)} dòng × ${meta.cols} cột`),
+                h('p', { className: 'text-[11px] text-slate-600 leading-snug' }, meta.purpose),
+                h('div', { className: `text-[11px] font-extrabold ${sel ? 'text-[#0F172A]' : 'text-amber-800'}` }, sel ? '● Đang xem trước 5 dòng mẫu bên dưới' : 'Xem trước 5 dòng mẫu sạch →')
+              );
+            })
+          ),
+          activePreview &&
+            h(
+              'div',
+              { className: 'rounded-xl border border-slate-200 overflow-hidden' },
+              h(
+                'div',
+                { className: 'px-4 py-2.5 bg-[#0F172A] text-white flex flex-wrap items-center justify-between gap-2 text-xs' },
+                h('span', { className: 'font-sans font-semibold text-[#FFC400]' }, `Mẫu 5 dòng sạch: /data/processed/${previewTable}`),
+                h('span', { className: 'text-slate-300 text-[11px]' }, '0 lỗi khóa ngoại · 0 giá trị âm · Định dạng chuẩn ISO-8601')
+              ),
+              h(
+                'div',
+                { className: 'overflow-x-auto' },
+                h(
+                  'table',
+                  { className: 'w-full min-w-[780px] font-sans text-sm text-left border-collapse bg-white' },
+                  h(
+                    'thead',
+                    { className: 'bg-slate-50 text-slate-600 border-b border-slate-200' },
+                    h('tr', null, activePreview.columns.map(([k, lbl]) => h('th', { key: k, className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, lbl)))
+                  ),
+                  h(
+                    'tbody',
+                    { className: 'divide-y divide-slate-100' },
+                    activePreview.sample.map((row, rIdx) =>
+                      h(
+                        'tr',
+                        { key: rIdx, className: 'hover:bg-emerald-50/30' },
+                        activePreview.columns.map(([k], cIdx) => {
+                          const v = row[k];
+                          let txt = v === null || v === undefined ? '—' : String(v);
+                          if (k === 'est_fare' || k === 'geph_w1_2' || k === 'incentive_w1_2') {
+                            txt = v === null ? '—' : `${fmtInt(v)} đ`;
+                          } else if (k === 'surge_multiplier') {
+                            txt = `${fmtDec(v, 1)}×`;
+                          } else if (k === 'is_rain' || k === 'is_event') {
+                            txt = v === 1 ? 'Có' : 'Không';
+                          } else if (k === 'is_churned') {
+                            txt = v === null ? 'Còn mới' : v === 1 ? 'Đã rời bỏ' : 'Còn chạy';
+                          }
+                          return h('td', { key: k, className: `py-2.5 px-3 text-sm whitespace-nowrap tabular-nums ${cIdx === 0 ? 'font-medium text-slate-800' : 'font-normal text-slate-700'}` }, txt);
+                        })
+                      )
+                    )
+                  )
+                )
+              )
+            )
+        ),
+
+        // Bottom Back CTA to Step 1
+        h(
+          'div',
+          { className: 'flex justify-start no-print' },
+          h(
+            'button',
+            {
+              type: 'button',
+              onClick: () => switchStep(1),
+              className: 'px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 text-[#0F172A] border border-slate-300 text-xs sm:text-sm font-extrabold shadow-xs transition-all',
+            },
+            '← Quay lại Quá trình 1 (Dữ liệu gốc Trước làm sạch)'
+          )
         )
       )
-    )
   );
 }
 

@@ -9,7 +9,7 @@ import {
 
 export const h = window.React.createElement;
 
-export const BE_FONT = "'Be Vietnam Pro', system-ui, -apple-system, sans-serif";
+export const BE_FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 export const COLORS = {
   navy: '#0F172A',
