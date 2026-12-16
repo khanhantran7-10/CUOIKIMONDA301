@@ -1,0 +1,736 @@
+{
+  "generated_at": "2026-12-15T08:18:11.309455",
+  "elapsed_seconds": 113.49,
+  "assumptions": {
+    "sample_multiplier_k": 5,
+    "target_fulfillment_rate": 0.9,
+    "weather_assumption": "Sử dụng lượng mưa thực tế (giả định dự báo thời tiết hoàn hảo)",
+    "productivity_scope": "Tính từ tập Dev (2024–Q3/2025) theo (zone_type × bucket_3h × is_rain): trips_completed_pilot_100pct / effective_driver_hours",
+    "dev_period": "2024-01-29 -> 2025-09-30",
+    "test_period": "2025-10-01 -> 2025-12-31 (Locked Q4/2025, evaluated once)"
+  },
+  "rolling_origin_cv": {
+    "lgb_poisson_d6": {
+      "fold_wapes": [
+        21.848,
+        20.823,
+        20.669
+      ],
+      "mean_cv_wape": 21.114,
+      "avg_best_iter": 296
+    },
+    "lgb_l1_d6": {
+      "fold_wapes": [
+        21.244,
+        20.907,
+        20.765
+      ],
+      "mean_cv_wape": 20.972,
+      "avg_best_iter": 219
+    },
+    "lgb_poisson_d8": {
+      "fold_wapes": [
+        21.784,
+        20.799,
+        20.647
+      ],
+      "mean_cv_wape": 21.077,
+      "avg_best_iter": 377
+    },
+    "HistGB_Poisson": {
+      "fold_wapes": [
+        21.838,
+        21.018,
+        20.753
+      ],
+      "mean_cv_wape": 21.203
+    }
+  },
+  "best_lgb_config": {
+    "name": "lgb_l1_d6",
+    "objective": "regression_l1",
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 40,
+    "subsample": 0.8,
+    "colsample_bytree": 0.85,
+    "n_estimators": 241
+  },
+  "q4_2025_model_comparison": [
+    {
+      "model": "Baseline 1: Cùng khung tuần trước",
+      "pred_col": "pred_base1_lag7d",
+      "wape_pct": 28.689,
+      "mae": 3.593,
+      "rmse": 5.168,
+      "rel_improvement_vs_base1_pct": 0.0,
+      "rel_improvement_vs_base2_pct": -25.28
+    },
+    {
+      "model": "Baseline 2: Trung bình 4 tuần cùng khung",
+      "pred_col": "pred_base2_roll4w",
+      "wape_pct": 22.9,
+      "mae": 2.868,
+      "rmse": 4.094,
+      "rel_improvement_vs_base1_pct": 20.18,
+      "rel_improvement_vs_base2_pct": 0.0
+    },
+    {
+      "model": "ML 1: Poisson GLM (Chuẩn tuyến tính)",
+      "pred_col": "pred_glm_poisson",
+      "wape_pct": 23.949,
+      "mae": 3.0,
+      "rmse": 4.369,
+      "rel_improvement_vs_base1_pct": 16.52,
+      "rel_improvement_vs_base2_pct": -4.58
+    },
+    {
+      "model": "ML 2: HistGradientBoosting (Poisson)",
+      "pred_col": "pred_histgb",
+      "wape_pct": 20.754,
+      "mae": 2.6,
+      "rmse": 3.654,
+      "rel_improvement_vs_base1_pct": 27.66,
+      "rel_improvement_vs_base2_pct": 9.37
+    },
+    {
+      "model": "ML 3: LightGBM (lgb_l1_d6)",
+      "pred_col": "pred_lgbm",
+      "wape_pct": 20.666,
+      "mae": 2.589,
+      "rmse": 3.672,
+      "rel_improvement_vs_base1_pct": 27.96,
+      "rel_improvement_vs_base2_pct": 9.76
+    }
+  ],
+  "acceptance_criteria": {
+    "lgbm_wape_le_25pct": true,
+    "lgbm_beats_base1_by_ge_10pct_rel": true
+  },
+  "ablation_study_q4_2025": [
+    {
+      "feature_set": "1. Chỉ Độ trễ\n(Lags)",
+      "n_features": 16,
+      "wape_all": 21.198,
+      "wape_heavy_rain": 20.066,
+      "wape_event": 33.4
+    },
+    {
+      "feature_set": "2. + Lịch &\nKhu vực",
+      "n_features": 30,
+      "wape_all": 20.783,
+      "wape_heavy_rain": 19.881,
+      "wape_event": 32.867
+    },
+    {
+      "feature_set": "3. + Thời tiết\n(Mưa, Nhiệt độ)",
+      "n_features": 35,
+      "wape_all": 20.687,
+      "wape_heavy_rain": 18.539,
+      "wape_event": 32.286
+    },
+    {
+      "feature_set": "4. Đầy đủ\n(+ Sự kiện)",
+      "n_features": 38,
+      "wape_all": 20.666,
+      "wape_heavy_rain": 18.689,
+      "wape_event": 24.684
+    }
+  ],
+  "feature_importance_by_group": [
+    {
+      "group": "Độ trễ (Lags)",
+      "gain_pct": 93.17557465492308
+    },
+    {
+      "group": "Lịch, Lễ/Tết & Khu vực",
+      "gain_pct": 6.346472482607361
+    },
+    {
+      "group": "Thời tiết (Mưa & Nhiệt độ)",
+      "gain_pct": 0.4250546732878844
+    },
+    {
+      "group": "Sự kiện lớn",
+      "gain_pct": 0.05289818918168006
+    }
+  ],
+  "top12_features_gain": [
+    {
+      "feature": "roll_6w_mean",
+      "group": "Độ trễ (Lags)",
+      "gain_pct": 57.50786584036152
+    },
+    {
+      "feature": "recent_28d_all_dow_mean",
+      "group": "Độ trễ (Lags)",
+      "gain_pct": 25.022653564941354
+    },
+    {
+      "feature": "roll_4w_mean",
+      "group": "Độ trễ (Lags)",
+      "gain_pct": 6.519533319681046
+    },
+    {
+      "feature": "zone_code",
+      "group": "Lịch, Lễ/Tết & Khu vực",
+      "gain_pct": 1.5735560251912557
+    },
+    {
+      "feature": "bucket_idx",
+      "group": "Lịch, Lễ/Tết & Khu vực",
+      "gain_pct": 1.1026562466849608
+    },
+    {
+      "feature": "zone_daily_lag_7d",
+      "group": "Độ trễ (Lags)",
+      "gain_pct": 0.9210393335152169
+    },
+    {
+      "feature": "prev_bucket_lag_7d",
+      "group": "Độ trễ (Lags)",
+      "gain_pct": 0.8280523822124427
+    },
+    {
+      "feature": "next_bucket_lag_7d",
+      "group": "Độ trễ (Lags)",
+      "gain_pct": 0.8240909416164096
+    },
+    {
+      "feature": "is_weekend",
+      "group": "Lịch, Lễ/Tết & Khu vực",
+      "gain_pct": 0.7477035488116744
+    },
+    {
+      "feature": "is_holiday",
+      "group": "Lịch, Lễ/Tết & Khu vực",
+      "gain_pct": 0.6771427883052055
+    },
+    {
+      "feature": "is_tet",
+      "group": "Lịch, Lễ/Tết & Khu vực",
+      "gain_pct": 0.5397762278461818
+    },
+    {
+      "feature": "time_trend_days",
+      "group": "Lịch, Lễ/Tết & Khu vực",
+      "gain_pct": 0.5143929060273378
+    }
+  ],
+  "error_breakdown": {
+    "by_zone_type": [
+      {
+        "group": "Trung tâm",
+        "n_cells": 4416,
+        "total_actual_req": 121493,
+        "wape_base1": 20.4,
+        "wape_base2": 16.38,
+        "wape_lgbm": 14.6,
+        "rel_imp_vs_base1_pct": 28.43
+      },
+      {
+        "group": "Nội thành",
+        "n_cells": 13248,
+        "total_actual_req": 139245,
+        "wape_base1": 32.86,
+        "wape_base2": 26.2,
+        "wape_lgbm": 23.74,
+        "rel_imp_vs_base1_pct": 27.74
+      },
+      {
+        "group": "Ven ngoại thành",
+        "n_cells": 4416,
+        "total_actual_req": 15825,
+        "wape_base1": 55.64,
+        "wape_base2": 43.86,
+        "wape_lgbm": 40.18,
+        "rel_imp_vs_base1_pct": 27.79
+      }
+    ],
+    "by_rain": [
+      {
+        "group": "Không mưa",
+        "n_cells": 19810,
+        "total_actual_req": 238982,
+        "wape_base1": 29.07,
+        "wape_base2": 23.18,
+        "wape_lgbm": 20.9,
+        "rel_imp_vs_base1_pct": 28.12
+      },
+      {
+        "group": "Mưa nhỏ (<5mm)",
+        "n_cells": 1202,
+        "total_actual_req": 16149,
+        "wape_base1": 27.88,
+        "wape_base2": 21.82,
+        "wape_lgbm": 19.89,
+        "rel_imp_vs_base1_pct": 28.67
+      },
+      {
+        "group": "Mưa vừa-to (≥5mm)",
+        "n_cells": 1068,
+        "total_actual_req": 21432,
+        "wape_base1": 25.03,
+        "wape_base2": 20.62,
+        "wape_lgbm": 18.69,
+        "rel_imp_vs_base1_pct": 25.34
+      }
+    ],
+    "by_event": [
+      {
+        "group": "Không sự kiện",
+        "n_cells": 22009,
+        "total_actual_req": 274757,
+        "wape_base1": 28.65,
+        "wape_base2": 22.84,
+        "wape_lgbm": 20.64,
+        "rel_imp_vs_base1_pct": 27.96
+      },
+      {
+        "group": "Trong sự kiện",
+        "n_cells": 38,
+        "total_actual_req": 1197,
+        "wape_base1": 28.57,
+        "wape_base2": 25.96,
+        "wape_lgbm": 21.84,
+        "rel_imp_vs_base1_pct": 23.58
+      },
+      {
+        "group": "Khung tan sự kiện",
+        "n_cells": 33,
+        "total_actual_req": 609,
+        "wape_base1": 45.98,
+        "wape_base2": 44.25,
+        "wape_lgbm": 30.28,
+        "rel_imp_vs_base1_pct": 34.13
+      }
+    ],
+    "by_bucket_3h": [
+      {
+        "group": "B0",
+        "n_cells": 2760,
+        "total_actual_req": 4738,
+        "wape_base1": 76.13,
+        "wape_base2": 63.72,
+        "wape_lgbm": 55.06,
+        "rel_imp_vs_base1_pct": 27.67
+      },
+      {
+        "group": "B1",
+        "n_cells": 2760,
+        "total_actual_req": 5790,
+        "wape_base1": 69.9,
+        "wape_base2": 58.53,
+        "wape_lgbm": 52.36,
+        "rel_imp_vs_base1_pct": 25.09
+      },
+      {
+        "group": "B2",
+        "n_cells": 2760,
+        "total_actual_req": 46050,
+        "wape_base1": 24.98,
+        "wape_base2": 20.14,
+        "wape_lgbm": 18.37,
+        "rel_imp_vs_base1_pct": 26.47
+      },
+      {
+        "group": "B3",
+        "n_cells": 2760,
+        "total_actual_req": 41274,
+        "wape_base1": 28.37,
+        "wape_base2": 21.96,
+        "wape_lgbm": 20.04,
+        "rel_imp_vs_base1_pct": 29.37
+      },
+      {
+        "group": "B4",
+        "n_cells": 2760,
+        "total_actual_req": 39142,
+        "wape_base1": 28.2,
+        "wape_base2": 22.31,
+        "wape_lgbm": 20.3,
+        "rel_imp_vs_base1_pct": 28.02
+      },
+      {
+        "group": "B5",
+        "n_cells": 2760,
+        "total_actual_req": 50572,
+        "wape_base1": 25.89,
+        "wape_base2": 20.56,
+        "wape_lgbm": 18.54,
+        "rel_imp_vs_base1_pct": 28.4
+      },
+      {
+        "group": "B6",
+        "n_cells": 2760,
+        "total_actual_req": 58909,
+        "wape_base1": 24.31,
+        "wape_base2": 19.35,
+        "wape_lgbm": 17.37,
+        "rel_imp_vs_base1_pct": 28.54
+      },
+      {
+        "group": "B7",
+        "n_cells": 2760,
+        "total_actual_req": 30088,
+        "wape_base1": 33.33,
+        "wape_base2": 26.8,
+        "wape_lgbm": 24.05,
+        "rel_imp_vs_base1_pct": 27.85
+      }
+    ],
+    "worst_8_zone_bucket": [
+      {
+        "zone_id": "Z23",
+        "zone_name": "Thủ Đức – Hiệp Phú",
+        "zone_type": "Nội thành",
+        "bucket_3h": "B0",
+        "actual_q4_req": 105,
+        "wape_lgbm": 78.87,
+        "mae": 0.9
+      },
+      {
+        "zone_id": "Z20",
+        "zone_name": "Bình Tân",
+        "zone_type": "Nội thành",
+        "bucket_3h": "B0",
+        "actual_q4_req": 102,
+        "wape_lgbm": 78.08,
+        "mae": 0.87
+      },
+      {
+        "zone_id": "Z12",
+        "zone_name": "Bình Thạnh – Bắc",
+        "zone_type": "Nội thành",
+        "bucket_3h": "B1",
+        "actual_q4_req": 117,
+        "wape_lgbm": 76.42,
+        "mae": 0.97
+      },
+      {
+        "zone_id": "Z15",
+        "zone_name": "Tân Phú",
+        "zone_type": "Nội thành",
+        "bucket_3h": "B1",
+        "actual_q4_req": 127,
+        "wape_lgbm": 74.62,
+        "mae": 1.03
+      },
+      {
+        "zone_id": "Z16",
+        "zone_name": "Gò Vấp – Đông",
+        "zone_type": "Nội thành",
+        "bucket_3h": "B1",
+        "actual_q4_req": 127,
+        "wape_lgbm": 73.84,
+        "mae": 1.02
+      },
+      {
+        "zone_id": "Z18",
+        "zone_name": "Quận 7 – Phú Mỹ Hưng",
+        "zone_type": "Nội thành",
+        "bucket_3h": "B0",
+        "actual_q4_req": 133,
+        "wape_lgbm": 73.13,
+        "mae": 1.06
+      },
+      {
+        "zone_id": "Z09",
+        "zone_name": "Quận 8",
+        "zone_type": "Nội thành",
+        "bucket_3h": "B1",
+        "actual_q4_req": 148,
+        "wape_lgbm": 70.79,
+        "mae": 1.14
+      },
+      {
+        "zone_id": "Z16",
+        "zone_name": "Gò Vấp – Đông",
+        "zone_type": "Nội thành",
+        "bucket_3h": "B0",
+        "actual_q4_req": 109,
+        "wape_lgbm": 69.39,
+        "mae": 0.82
+      }
+    ]
+  },
+  "dispatch_plan_7d_summary": {
+    "period": "2025-10-01 -> 2025-10-07",
+    "total_slots": 1680,
+    "slots_needing_extra_drivers": 442,
+    "total_extra_driver_slots": 1839,
+    "avg_productivity_trips_per_hr": 1.479,
+    "top15_priority_slots": [
+      {
+        "date": "2025-10-05",
+        "bucket_3h": "B3",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 27.212588105554932,
+        "pred_demand_100pct": 136.1,
+        "productivity_trips_per_hr": 0.5,
+        "required_driver_hours_3h": 245.0,
+        "required_concurrent_drivers": 81.67,
+        "baseline_concurrent_drivers": 34.07,
+        "additional_drivers_needed": 48,
+        "actual_demand_100pct": 120,
+        "actual_no_driver_100pct": 5
+      },
+      {
+        "date": "2025-10-04",
+        "bucket_3h": "B3",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 26.7855931139611,
+        "pred_demand_100pct": 133.9,
+        "productivity_trips_per_hr": 0.5,
+        "required_driver_hours_3h": 241.0,
+        "required_concurrent_drivers": 80.33,
+        "baseline_concurrent_drivers": 45.25,
+        "additional_drivers_needed": 36,
+        "actual_demand_100pct": 135,
+        "actual_no_driver_100pct": 0
+      },
+      {
+        "date": "2025-10-05",
+        "bucket_3h": "B5",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 27.776377282285306,
+        "pred_demand_100pct": 138.9,
+        "productivity_trips_per_hr": 0.635,
+        "required_driver_hours_3h": 196.85,
+        "required_concurrent_drivers": 65.62,
+        "baseline_concurrent_drivers": 31.55,
+        "additional_drivers_needed": 35,
+        "actual_demand_100pct": 120,
+        "actual_no_driver_100pct": 5
+      },
+      {
+        "date": "2025-10-05",
+        "bucket_3h": "B4",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 23.56827884371738,
+        "pred_demand_100pct": 117.8,
+        "productivity_trips_per_hr": 0.604,
+        "required_driver_hours_3h": 175.5,
+        "required_concurrent_drivers": 58.5,
+        "baseline_concurrent_drivers": 26.52,
+        "additional_drivers_needed": 32,
+        "actual_demand_100pct": 100,
+        "actual_no_driver_100pct": 0
+      },
+      {
+        "date": "2025-10-05",
+        "bucket_3h": "B6",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 31.918007035126436,
+        "pred_demand_100pct": 159.6,
+        "productivity_trips_per_hr": 0.815,
+        "required_driver_hours_3h": 176.2,
+        "required_concurrent_drivers": 58.73,
+        "baseline_concurrent_drivers": 28.51,
+        "additional_drivers_needed": 31,
+        "actual_demand_100pct": 180,
+        "actual_no_driver_100pct": 15
+      },
+      {
+        "date": "2025-10-06",
+        "bucket_3h": "B6",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 1,
+        "is_event": 0,
+        "pred_lgbm": 35.09538038000375,
+        "pred_demand_100pct": 175.5,
+        "productivity_trips_per_hr": 0.828,
+        "required_driver_hours_3h": 190.82,
+        "required_concurrent_drivers": 63.61,
+        "baseline_concurrent_drivers": 33.22,
+        "additional_drivers_needed": 31,
+        "actual_demand_100pct": 155,
+        "actual_no_driver_100pct": 0
+      },
+      {
+        "date": "2025-10-02",
+        "bucket_3h": "B5",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 28.01412401714471,
+        "pred_demand_100pct": 140.1,
+        "productivity_trips_per_hr": 0.635,
+        "required_driver_hours_3h": 198.58,
+        "required_concurrent_drivers": 66.19,
+        "baseline_concurrent_drivers": 37.35,
+        "additional_drivers_needed": 29,
+        "actual_demand_100pct": 150,
+        "actual_no_driver_100pct": 0
+      },
+      {
+        "date": "2025-10-01",
+        "bucket_3h": "B5",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 28.258909446719773,
+        "pred_demand_100pct": 141.3,
+        "productivity_trips_per_hr": 0.635,
+        "required_driver_hours_3h": 200.31,
+        "required_concurrent_drivers": 66.77,
+        "baseline_concurrent_drivers": 40.08,
+        "additional_drivers_needed": 27,
+        "actual_demand_100pct": 150,
+        "actual_no_driver_100pct": 5
+      },
+      {
+        "date": "2025-10-02",
+        "bucket_3h": "B3",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 22.5472107295839,
+        "pred_demand_100pct": 112.7,
+        "productivity_trips_per_hr": 0.5,
+        "required_driver_hours_3h": 202.8,
+        "required_concurrent_drivers": 67.6,
+        "baseline_concurrent_drivers": 42.84,
+        "additional_drivers_needed": 25,
+        "actual_demand_100pct": 80,
+        "actual_no_driver_100pct": 5
+      },
+      {
+        "date": "2025-10-06",
+        "bucket_3h": "B5",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 28.304031727332852,
+        "pred_demand_100pct": 141.5,
+        "productivity_trips_per_hr": 0.635,
+        "required_driver_hours_3h": 200.63,
+        "required_concurrent_drivers": 66.88,
+        "baseline_concurrent_drivers": 42.0,
+        "additional_drivers_needed": 25,
+        "actual_demand_100pct": 205,
+        "actual_no_driver_100pct": 0
+      },
+      {
+        "date": "2025-10-06",
+        "bucket_3h": "B2",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 29.722771030433652,
+        "pred_demand_100pct": 148.6,
+        "productivity_trips_per_hr": 1.018,
+        "required_driver_hours_3h": 131.34,
+        "required_concurrent_drivers": 43.78,
+        "baseline_concurrent_drivers": 20.28,
+        "additional_drivers_needed": 24,
+        "actual_demand_100pct": 95,
+        "actual_no_driver_100pct": 0
+      },
+      {
+        "date": "2025-10-01",
+        "bucket_3h": "B3",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 22.833831286872538,
+        "pred_demand_100pct": 114.2,
+        "productivity_trips_per_hr": 0.5,
+        "required_driver_hours_3h": 205.6,
+        "required_concurrent_drivers": 68.53,
+        "baseline_concurrent_drivers": 46.28,
+        "additional_drivers_needed": 23,
+        "actual_demand_100pct": 90,
+        "actual_no_driver_100pct": 5
+      },
+      {
+        "date": "2025-10-03",
+        "bucket_3h": "B2",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 28.926762786744963,
+        "pred_demand_100pct": 144.6,
+        "productivity_trips_per_hr": 1.018,
+        "required_driver_hours_3h": 127.8,
+        "required_concurrent_drivers": 42.6,
+        "baseline_concurrent_drivers": 19.9,
+        "additional_drivers_needed": 23,
+        "actual_demand_100pct": 120,
+        "actual_no_driver_100pct": 0
+      },
+      {
+        "date": "2025-10-01",
+        "bucket_3h": "B6",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 29.863595608597237,
+        "pred_demand_100pct": 149.3,
+        "productivity_trips_per_hr": 0.815,
+        "required_driver_hours_3h": 164.91,
+        "required_concurrent_drivers": 54.97,
+        "baseline_concurrent_drivers": 33.37,
+        "additional_drivers_needed": 22,
+        "actual_demand_100pct": 130,
+        "actual_no_driver_100pct": 0
+      },
+      {
+        "date": "2025-10-03",
+        "bucket_3h": "B5",
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "zone_type": "Nội thành",
+        "is_rain_any": 0,
+        "is_event": 0,
+        "pred_lgbm": 27.994246434234583,
+        "pred_demand_100pct": 140.0,
+        "productivity_trips_per_hr": 0.635,
+        "required_driver_hours_3h": 198.43,
+        "required_concurrent_drivers": 66.14,
+        "baseline_concurrent_drivers": 45.1,
+        "additional_drivers_needed": 22,
+        "actual_demand_100pct": 145,
+        "actual_no_driver_100pct": 5
+      }
+    ]
+  }
+}

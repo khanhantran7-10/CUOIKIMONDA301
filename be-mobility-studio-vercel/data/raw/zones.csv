@@ -1,0 +1,31 @@
+﻿zone_id,zone_name,district,zone_type,weather_area,area_km2
+Z01,Quận 1 – Bến Thành,Quận 1,Trung tâm,Trung tâm,5.1
+Z02,Quận 1 – Đa Kao,Quận 1,Trung tâm,Trung tâm,5.1
+Z03,Quận 3,Quận 3,Trung tâm,Trung tâm,4.3
+Z04,Quận 5,Quận 5,Trung tâm,Tây,4.6
+Z05,Quận 10,Quận 10,Trung tâm,Trung tâm,3.2
+Z06,Phú Nhuận,Phú Nhuận,Trung tâm,Trung tâm,4.9
+Z07,Quận 4,Quận 4,Nội thành,Nam,13.8
+Z08,Quận 6,Quận 6,Nội thành,Tây,14.6
+Z09,Quận 8,Quận 8,Nội thành,Nam,12.8
+Z10,Quận 11,Quận 11,Nội thành,Tây,6.7
+Z11,Bình Thạnh – Nam,Bình Thạnh,Nội thành,Đông,12.4
+Z12,Bình Thạnh – Bắc,Bình Thạnh,Nội thành,Đông,14.0
+Z13,Tân Bình – Sân bay,Tân Bình,Nội thành,Bắc,9.4
+Z14,Tân Bình – Bảy Hiền,Tân Bình,Nội thành,Bắc,11.7
+Z15,Tân Phú,Tân Phú,Nội thành,Tây,15.4
+Z16,Gò Vấp – Đông,Gò Vấp,Nội thành,Bắc,7.9
+Z17,Gò Vấp – Tây,Gò Vấp,Nội thành,Bắc,10.2
+Z18,Quận 7 – Phú Mỹ Hưng,Quận 7,Nội thành,Nam,6.2
+Z19,Quận 7 – Tân Thuận,Quận 7,Nội thành,Nam,12.8
+Z20,Bình Tân,Bình Tân,Nội thành,Tây,8.0
+Z21,Thủ Đức – Thảo Điền,Thủ Đức,Nội thành,Đông,9.8
+Z22,Thủ Đức – Linh Trung,Thủ Đức,Nội thành,Đông,9.9
+Z23,Thủ Đức – Hiệp Phú,Thủ Đức,Nội thành,Đông,9.5
+Z24,Quận 12,Quận 12,Nội thành,Bắc,12.4
+Z25,Hóc Môn,Hóc Môn,Ven ngoại thành,Bắc,78.4
+Z26,Củ Chi,Củ Chi,Ven ngoại thành,Bắc,110.5
+Z27,Bình Chánh – Vĩnh Lộc,Bình Chánh,Ven ngoại thành,Tây,143.5
+Z28,Bình Chánh – Tân Túc,Bình Chánh,Ven ngoại thành,Nam,95.9
+Z29,Nhà Bè,Nhà Bè,Ven ngoại thành,Nam,64.7
+Z30,Thủ Đức – Long Phước,Thủ Đức,Ven ngoại thành,Đông,111.5

@@ -1,0 +1,718 @@
+{
+  "generated_at": "2026-12-15T08:48:45.149919",
+  "elapsed_seconds": 38.26,
+  "dataset": {
+    "scope": "Matched requests (status != 'Không có tài xế')",
+    "total_matched_rows": 1930950,
+    "train_rows": 1491158,
+    "val_rows": 173555,
+    "test_q4_2025_rows": 266237,
+    "test_cancel_rate_pct": 6.654,
+    "features_used": [
+      "pickup_eta_min",
+      "surge_multiplier",
+      "est_distance_km",
+      "est_fare",
+      "fare_per_km",
+      "area_km2",
+      "req_hour",
+      "bucket_idx",
+      "day_of_week",
+      "is_weekend",
+      "req_month",
+      "is_rainy_season",
+      "rain_mm",
+      "temp_c",
+      "is_rain",
+      "is_flood_prone_zone",
+      "is_event",
+      "is_event_dispersal",
+      "event_attendance",
+      "is_tet",
+      "is_holiday",
+      "is_same_zone",
+      "service",
+      "payment_method",
+      "pickup_zone",
+      "zone_type"
+    ],
+    "forbidden_features_excluded": [
+      "actual_pickup_min",
+      "driver_id",
+      "is_actual_pickup_invalid",
+      "status",
+      "trip_rating",
+      "y_cancel"
+    ]
+  },
+  "model_performance_q4_2025": {
+    "logistic_regression": {
+      "auc_roc": 0.6377,
+      "avg_precision": 0.1611,
+      "brier_score": 0.05968,
+      "odds_ratio_eta_plus_1min": 1.2366,
+      "odds_ratio_surge_plus_0_5x": 2.0861
+    },
+    "lightgbm_classifier": {
+      "val_auc_roc": 0.6452,
+      "test_auc_roc": 0.6388,
+      "test_avg_precision": 0.1627,
+      "test_brier_score": 0.05947,
+      "best_iteration": 55
+    },
+    "acceptance_auc_ge_0_70": false
+  },
+  "confounding_diagnostics": {
+    "pearson_corr_eta_surge_all_2y": 0.1801,
+    "pearson_corr_eta_surge_q4_2025": 0.1327,
+    "naive_rcr_at_surge_1_0_pct": 6.33,
+    "naive_rcr_at_surge_ge_1_5_pct": 23.64,
+    "naive_diff_pp": 17.31,
+    "mean_eta_at_surge_1_0_min": 4.24,
+    "mean_eta_at_surge_ge_1_5_min": 7.05
+  },
+  "shap_top12": [
+    {
+      "feature": "pickup_eta_min",
+      "mean_abs_shap": 0.2578685362249728,
+      "share_pct": 65.43792907902066
+    },
+    {
+      "feature": "surge_multiplier",
+      "mean_abs_shap": 0.0769172514834507,
+      "share_pct": 19.518882455423046
+    },
+    {
+      "feature": "area_km2",
+      "mean_abs_shap": 0.024039428707680225,
+      "share_pct": 6.100358166616098
+    },
+    {
+      "feature": "pickup_zone",
+      "mean_abs_shap": 0.015558982943342297,
+      "share_pct": 3.948320478694852
+    },
+    {
+      "feature": "est_distance_km",
+      "mean_abs_shap": 0.003719615692987667,
+      "share_pct": 0.943907122141438
+    },
+    {
+      "feature": "fare_per_km",
+      "mean_abs_shap": 0.002542667392244955,
+      "share_pct": 0.645239201808252
+    },
+    {
+      "feature": "req_month",
+      "mean_abs_shap": 0.0020678095165933548,
+      "share_pct": 0.5247370403410069
+    },
+    {
+      "feature": "est_fare",
+      "mean_abs_shap": 0.0019324586780592903,
+      "share_pct": 0.49038977679951423
+    },
+    {
+      "feature": "temp_c",
+      "mean_abs_shap": 0.00185281888644103,
+      "share_pct": 0.47018000979158014
+    },
+    {
+      "feature": "req_hour",
+      "mean_abs_shap": 0.001296266803606455,
+      "share_pct": 0.32894674318810235
+    },
+    {
+      "feature": "is_tet",
+      "mean_abs_shap": 0.0010776974546657099,
+      "share_pct": 0.2734815601758017
+    },
+    {
+      "feature": "payment_method",
+      "mean_abs_shap": 0.0010592254474341206,
+      "share_pct": 0.2687940169925057
+    }
+  ],
+  "pdp_eta": [
+    {
+      "value": 1.5,
+      "mean_cancel_prob_pct": 4.492,
+      "p25_prob_pct": 4.259,
+      "p75_prob_pct": 4.475
+    },
+    {
+      "value": 2.0,
+      "mean_cancel_prob_pct": 4.503,
+      "p25_prob_pct": 4.291,
+      "p75_prob_pct": 4.455
+    },
+    {
+      "value": 3.0,
+      "mean_cancel_prob_pct": 5.092,
+      "p25_prob_pct": 4.858,
+      "p75_prob_pct": 5.031
+    },
+    {
+      "value": 4.0,
+      "mean_cancel_prob_pct": 5.779,
+      "p25_prob_pct": 5.506,
+      "p75_prob_pct": 5.719
+    },
+    {
+      "value": 5.0,
+      "mean_cancel_prob_pct": 6.336,
+      "p25_prob_pct": 6.03,
+      "p75_prob_pct": 6.292
+    },
+    {
+      "value": 6.0,
+      "mean_cancel_prob_pct": 7.185,
+      "p25_prob_pct": 6.783,
+      "p75_prob_pct": 7.37
+    },
+    {
+      "value": 7.0,
+      "mean_cancel_prob_pct": 7.92,
+      "p25_prob_pct": 7.443,
+      "p75_prob_pct": 8.104
+    },
+    {
+      "value": 8.0,
+      "mean_cancel_prob_pct": 9.192,
+      "p25_prob_pct": 8.572,
+      "p75_prob_pct": 9.619
+    },
+    {
+      "value": 9.0,
+      "mean_cancel_prob_pct": 19.119,
+      "p25_prob_pct": 18.489,
+      "p75_prob_pct": 19.593
+    },
+    {
+      "value": 10.0,
+      "mean_cancel_prob_pct": 20.161,
+      "p25_prob_pct": 19.391,
+      "p75_prob_pct": 20.615
+    },
+    {
+      "value": 11.0,
+      "mean_cancel_prob_pct": 22.694,
+      "p25_prob_pct": 21.889,
+      "p75_prob_pct": 23.223
+    },
+    {
+      "value": 12.0,
+      "mean_cancel_prob_pct": 25.761,
+      "p25_prob_pct": 24.774,
+      "p75_prob_pct": 26.274
+    },
+    {
+      "value": 14.0,
+      "mean_cancel_prob_pct": 30.257,
+      "p25_prob_pct": 29.364,
+      "p75_prob_pct": 30.999
+    },
+    {
+      "value": 16.0,
+      "mean_cancel_prob_pct": 35.504,
+      "p25_prob_pct": 34.944,
+      "p75_prob_pct": 36.068
+    },
+    {
+      "value": 20.0,
+      "mean_cancel_prob_pct": 44.523,
+      "p25_prob_pct": 43.98,
+      "p75_prob_pct": 45.222
+    }
+  ],
+  "pdp_surge": [
+    {
+      "value": 1.0,
+      "mean_cancel_prob_pct": 6.535,
+      "p25_prob_pct": 4.727,
+      "p75_prob_pct": 6.294
+    },
+    {
+      "value": 1.1,
+      "mean_cancel_prob_pct": 8.398,
+      "p25_prob_pct": 6.141,
+      "p75_prob_pct": 8.394
+    },
+    {
+      "value": 1.2,
+      "mean_cancel_prob_pct": 8.414,
+      "p25_prob_pct": 6.186,
+      "p75_prob_pct": 8.396
+    },
+    {
+      "value": 1.3,
+      "mean_cancel_prob_pct": 8.549,
+      "p25_prob_pct": 6.285,
+      "p75_prob_pct": 8.529
+    },
+    {
+      "value": 1.4,
+      "mean_cancel_prob_pct": 8.512,
+      "p25_prob_pct": 6.313,
+      "p75_prob_pct": 8.348
+    },
+    {
+      "value": 1.5,
+      "mean_cancel_prob_pct": 8.566,
+      "p25_prob_pct": 6.342,
+      "p75_prob_pct": 8.367
+    },
+    {
+      "value": 1.6,
+      "mean_cancel_prob_pct": 16.394,
+      "p25_prob_pct": 12.257,
+      "p75_prob_pct": 16.872
+    },
+    {
+      "value": 1.7,
+      "mean_cancel_prob_pct": 16.418,
+      "p25_prob_pct": 12.258,
+      "p75_prob_pct": 16.939
+    },
+    {
+      "value": 1.8,
+      "mean_cancel_prob_pct": 16.623,
+      "p25_prob_pct": 12.48,
+      "p75_prob_pct": 17.206
+    },
+    {
+      "value": 1.9,
+      "mean_cancel_prob_pct": 16.583,
+      "p25_prob_pct": 12.48,
+      "p75_prob_pct": 17.187
+    },
+    {
+      "value": 2.0,
+      "mean_cancel_prob_pct": 16.506,
+      "p25_prob_pct": 12.48,
+      "p75_prob_pct": 17.158
+    },
+    {
+      "value": 2.2,
+      "mean_cancel_prob_pct": 16.506,
+      "p25_prob_pct": 12.48,
+      "p75_prob_pct": 17.158
+    },
+    {
+      "value": 2.5,
+      "mean_cancel_prob_pct": 16.506,
+      "p25_prob_pct": 12.48,
+      "p75_prob_pct": 17.158
+    }
+  ],
+  "breakpoints": {
+    "eta_steepest_jump": {
+      "from_val": 8.0,
+      "to_val": 9.0,
+      "from_prob_pct": 9.192,
+      "to_prob_pct": 19.119,
+      "delta_pp": 9.927,
+      "slope_pp_per_unit": 9.927
+    },
+    "surge_steepest_jump": {
+      "from_val": 1.5,
+      "to_val": 1.6,
+      "from_prob_pct": 8.566,
+      "to_prob_pct": 16.394,
+      "delta_pp": 7.828,
+      "slope_pp_per_unit": 78.28
+    }
+  },
+  "crosstab_q4_and_2y": [
+    {
+      "eta_bin": "< 3 phút",
+      "surge_bin": "1.0x (Thường)",
+      "n_q4": 72463,
+      "cancel_q4": 3055,
+      "rcr_q4_pct": 4.22,
+      "ci95_low_q4": 4.07,
+      "ci95_high_q4": 4.36,
+      "n_all_2y": 452932,
+      "rcr_all_2y_pct": 4.11,
+      "ci95_low_2y": 4.05,
+      "ci95_high_2y": 4.17
+    },
+    {
+      "eta_bin": "< 3 phút",
+      "surge_bin": "1.1–1.2x",
+      "n_q4": 2618,
+      "cancel_q4": 182,
+      "rcr_q4_pct": 6.95,
+      "ci95_low_q4": 6.04,
+      "ci95_high_q4": 7.99,
+      "n_all_2y": 48859,
+      "rcr_all_2y_pct": 5.71,
+      "ci95_low_2y": 5.51,
+      "ci95_high_2y": 5.92
+    },
+    {
+      "eta_bin": "< 3 phút",
+      "surge_bin": "1.3–1.4x",
+      "n_q4": 388,
+      "cancel_q4": 15,
+      "rcr_q4_pct": 3.87,
+      "ci95_low_q4": 2.36,
+      "ci95_high_q4": 6.28,
+      "n_all_2y": 9043,
+      "rcr_all_2y_pct": 5.73,
+      "ci95_low_2y": 5.27,
+      "ci95_high_2y": 6.23
+    },
+    {
+      "eta_bin": "< 3 phút",
+      "surge_bin": "1.5–1.7x",
+      "n_q4": 48,
+      "cancel_q4": 4,
+      "rcr_q4_pct": 8.33,
+      "ci95_low_q4": 3.29,
+      "ci95_high_q4": 19.55,
+      "n_all_2y": 1733,
+      "rcr_all_2y_pct": 9.64,
+      "ci95_low_2y": 8.34,
+      "ci95_high_2y": 11.12
+    },
+    {
+      "eta_bin": "< 3 phút",
+      "surge_bin": "≥ 1.8x",
+      "n_q4": 4,
+      "cancel_q4": 0,
+      "rcr_q4_pct": 0.0,
+      "ci95_low_q4": 0.0,
+      "ci95_high_q4": 48.99,
+      "n_all_2y": 168,
+      "rcr_all_2y_pct": 13.69,
+      "ci95_low_2y": 9.3,
+      "ci95_high_2y": 19.71
+    },
+    {
+      "eta_bin": "3–5 phút",
+      "surge_bin": "1.0x (Thường)",
+      "n_q4": 106486,
+      "cancel_q4": 5588,
+      "rcr_q4_pct": 5.25,
+      "ci95_low_q4": 5.12,
+      "ci95_high_q4": 5.38,
+      "n_all_2y": 683387,
+      "rcr_all_2y_pct": 5.18,
+      "ci95_low_2y": 5.13,
+      "ci95_high_2y": 5.24
+    },
+    {
+      "eta_bin": "3–5 phút",
+      "surge_bin": "1.1–1.2x",
+      "n_q4": 5051,
+      "cancel_q4": 351,
+      "rcr_q4_pct": 6.95,
+      "ci95_low_q4": 6.28,
+      "ci95_high_q4": 7.68,
+      "n_all_2y": 95737,
+      "rcr_all_2y_pct": 7.28,
+      "ci95_low_2y": 7.11,
+      "ci95_high_2y": 7.44
+    },
+    {
+      "eta_bin": "3–5 phút",
+      "surge_bin": "1.3–1.4x",
+      "n_q4": 935,
+      "cancel_q4": 60,
+      "rcr_q4_pct": 6.42,
+      "ci95_low_q4": 5.02,
+      "ci95_high_q4": 8.17,
+      "n_all_2y": 22236,
+      "rcr_all_2y_pct": 7.23,
+      "ci95_low_2y": 6.9,
+      "ci95_high_2y": 7.58
+    },
+    {
+      "eta_bin": "3–5 phút",
+      "surge_bin": "1.5–1.7x",
+      "n_q4": 205,
+      "cancel_q4": 30,
+      "rcr_q4_pct": 14.63,
+      "ci95_low_q4": 10.45,
+      "ci95_high_q4": 20.12,
+      "n_all_2y": 5744,
+      "rcr_all_2y_pct": 12.06,
+      "ci95_low_2y": 11.25,
+      "ci95_high_2y": 12.93
+    },
+    {
+      "eta_bin": "3–5 phút",
+      "surge_bin": "≥ 1.8x",
+      "n_q4": 15,
+      "cancel_q4": 2,
+      "rcr_q4_pct": 13.33,
+      "ci95_low_q4": 3.74,
+      "ci95_high_q4": 37.88,
+      "n_all_2y": 818,
+      "rcr_all_2y_pct": 16.63,
+      "ci95_low_2y": 14.23,
+      "ci95_high_2y": 19.33
+    },
+    {
+      "eta_bin": "5–7 phút",
+      "surge_bin": "1.0x (Thường)",
+      "n_q4": 47122,
+      "cancel_q4": 3145,
+      "rcr_q4_pct": 6.67,
+      "ci95_low_q4": 6.45,
+      "ci95_high_q4": 6.9,
+      "n_all_2y": 310006,
+      "rcr_all_2y_pct": 6.67,
+      "ci95_low_2y": 6.58,
+      "ci95_high_2y": 6.76
+    },
+    {
+      "eta_bin": "5–7 phút",
+      "surge_bin": "1.1–1.2x",
+      "n_q4": 3176,
+      "cancel_q4": 327,
+      "rcr_q4_pct": 10.3,
+      "ci95_low_q4": 9.29,
+      "ci95_high_q4": 11.4,
+      "n_all_2y": 57459,
+      "rcr_all_2y_pct": 9.35,
+      "ci95_low_2y": 9.11,
+      "ci95_high_2y": 9.59
+    },
+    {
+      "eta_bin": "5–7 phút",
+      "surge_bin": "1.3–1.4x",
+      "n_q4": 763,
+      "cancel_q4": 76,
+      "rcr_q4_pct": 9.96,
+      "ci95_low_q4": 8.03,
+      "ci95_high_q4": 12.29,
+      "n_all_2y": 16719,
+      "rcr_all_2y_pct": 9.6,
+      "ci95_low_2y": 9.16,
+      "ci95_high_2y": 10.06
+    },
+    {
+      "eta_bin": "5–7 phút",
+      "surge_bin": "1.5–1.7x",
+      "n_q4": 177,
+      "cancel_q4": 20,
+      "rcr_q4_pct": 11.3,
+      "ci95_low_q4": 7.43,
+      "ci95_high_q4": 16.81,
+      "n_all_2y": 5846,
+      "rcr_all_2y_pct": 14.25,
+      "ci95_low_2y": 13.38,
+      "ci95_high_2y": 15.17
+    },
+    {
+      "eta_bin": "5–7 phút",
+      "surge_bin": "≥ 1.8x",
+      "n_q4": 18,
+      "cancel_q4": 5,
+      "rcr_q4_pct": 27.78,
+      "ci95_low_q4": 12.5,
+      "ci95_high_q4": 50.87,
+      "n_all_2y": 1115,
+      "rcr_all_2y_pct": 20.45,
+      "ci95_low_2y": 18.18,
+      "ci95_high_2y": 22.92
+    },
+    {
+      "eta_bin": "7–9 phút",
+      "surge_bin": "1.0x (Thường)",
+      "n_q4": 14559,
+      "cancel_q4": 1712,
+      "rcr_q4_pct": 11.76,
+      "ci95_low_q4": 11.25,
+      "ci95_high_q4": 12.29,
+      "n_all_2y": 97368,
+      "rcr_all_2y_pct": 11.75,
+      "ci95_low_2y": 11.55,
+      "ci95_high_2y": 11.96
+    },
+    {
+      "eta_bin": "7–9 phút",
+      "surge_bin": "1.1–1.2x",
+      "n_q4": 1293,
+      "cancel_q4": 177,
+      "rcr_q4_pct": 13.69,
+      "ci95_low_q4": 11.92,
+      "ci95_high_q4": 15.67,
+      "n_all_2y": 22323,
+      "rcr_all_2y_pct": 15.21,
+      "ci95_low_2y": 14.75,
+      "ci95_high_2y": 15.69
+    },
+    {
+      "eta_bin": "7–9 phút",
+      "surge_bin": "1.3–1.4x",
+      "n_q4": 391,
+      "cancel_q4": 56,
+      "rcr_q4_pct": 14.32,
+      "ci95_low_q4": 11.2,
+      "ci95_high_q4": 18.14,
+      "n_all_2y": 7947,
+      "rcr_all_2y_pct": 15.73,
+      "ci95_low_2y": 14.95,
+      "ci95_high_2y": 16.55
+    },
+    {
+      "eta_bin": "7–9 phút",
+      "surge_bin": "1.5–1.7x",
+      "n_q4": 112,
+      "cancel_q4": 27,
+      "rcr_q4_pct": 24.11,
+      "ci95_low_q4": 17.13,
+      "ci95_high_q4": 32.8,
+      "n_all_2y": 3698,
+      "rcr_all_2y_pct": 24.26,
+      "ci95_low_2y": 22.9,
+      "ci95_high_2y": 25.66
+    },
+    {
+      "eta_bin": "7–9 phút",
+      "surge_bin": "≥ 1.8x",
+      "n_q4": 18,
+      "cancel_q4": 6,
+      "rcr_q4_pct": 33.33,
+      "ci95_low_q4": 16.28,
+      "ci95_high_q4": 56.25,
+      "n_all_2y": 878,
+      "rcr_all_2y_pct": 32.12,
+      "ci95_low_2y": 29.11,
+      "ci95_high_2y": 35.28
+    },
+    {
+      "eta_bin": "9–12 phút",
+      "surge_bin": "1.0x (Thường)",
+      "n_q4": 6024,
+      "cancel_q4": 1322,
+      "rcr_q4_pct": 21.95,
+      "ci95_low_q4": 20.92,
+      "ci95_high_q4": 23.01,
+      "n_all_2y": 40402,
+      "rcr_all_2y_pct": 22.29,
+      "ci95_low_2y": 21.88,
+      "ci95_high_2y": 22.69
+    },
+    {
+      "eta_bin": "9–12 phút",
+      "surge_bin": "1.1–1.2x",
+      "n_q4": 651,
+      "cancel_q4": 189,
+      "rcr_q4_pct": 29.03,
+      "ci95_low_q4": 25.68,
+      "ci95_high_q4": 32.63,
+      "n_all_2y": 10231,
+      "rcr_all_2y_pct": 29.76,
+      "ci95_low_2y": 28.88,
+      "ci95_high_2y": 30.66
+    },
+    {
+      "eta_bin": "9–12 phút",
+      "surge_bin": "1.3–1.4x",
+      "n_q4": 254,
+      "cancel_q4": 71,
+      "rcr_q4_pct": 27.95,
+      "ci95_low_q4": 22.79,
+      "ci95_high_q4": 33.77,
+      "n_all_2y": 4445,
+      "rcr_all_2y_pct": 30.48,
+      "ci95_low_2y": 29.15,
+      "ci95_high_2y": 31.85
+    },
+    {
+      "eta_bin": "9–12 phút",
+      "surge_bin": "1.5–1.7x",
+      "n_q4": 80,
+      "cancel_q4": 30,
+      "rcr_q4_pct": 37.5,
+      "ci95_low_q4": 27.69,
+      "ci95_high_q4": 48.45,
+      "n_all_2y": 2402,
+      "rcr_all_2y_pct": 40.88,
+      "ci95_low_2y": 38.93,
+      "ci95_high_2y": 42.86
+    },
+    {
+      "eta_bin": "9–12 phút",
+      "surge_bin": "≥ 1.8x",
+      "n_q4": 19,
+      "cancel_q4": 10,
+      "rcr_q4_pct": 52.63,
+      "ci95_low_q4": 31.71,
+      "ci95_high_q4": 72.67,
+      "n_all_2y": 744,
+      "rcr_all_2y_pct": 50.67,
+      "ci95_low_2y": 47.09,
+      "ci95_high_2y": 54.25
+    },
+    {
+      "eta_bin": "≥ 12 phút",
+      "surge_bin": "1.0x (Thường)",
+      "n_q4": 2726,
+      "cancel_q4": 962,
+      "rcr_q4_pct": 35.29,
+      "ci95_low_q4": 33.52,
+      "ci95_high_q4": 37.1,
+      "n_all_2y": 18651,
+      "rcr_all_2y_pct": 36.19,
+      "ci95_low_2y": 35.5,
+      "ci95_high_2y": 36.88
+    },
+    {
+      "eta_bin": "≥ 12 phút",
+      "surge_bin": "1.1–1.2x",
+      "n_q4": 366,
+      "cancel_q4": 160,
+      "rcr_q4_pct": 43.72,
+      "ci95_low_q4": 38.73,
+      "ci95_high_q4": 48.84,
+      "n_all_2y": 5076,
+      "rcr_all_2y_pct": 45.35,
+      "ci95_low_2y": 43.99,
+      "ci95_high_2y": 46.72
+    },
+    {
+      "eta_bin": "≥ 12 phút",
+      "surge_bin": "1.3–1.4x",
+      "n_q4": 197,
+      "cancel_q4": 84,
+      "rcr_q4_pct": 42.64,
+      "ci95_low_q4": 35.94,
+      "ci95_high_q4": 49.62,
+      "n_all_2y": 2703,
+      "rcr_all_2y_pct": 46.06,
+      "ci95_low_2y": 44.19,
+      "ci95_high_2y": 47.94
+    },
+    {
+      "eta_bin": "≥ 12 phút",
+      "surge_bin": "1.5–1.7x",
+      "n_q4": 60,
+      "cancel_q4": 37,
+      "rcr_q4_pct": 61.67,
+      "ci95_low_q4": 49.02,
+      "ci95_high_q4": 72.91,
+      "n_all_2y": 1683,
+      "rcr_all_2y_pct": 59.42,
+      "ci95_low_2y": 57.05,
+      "ci95_high_2y": 61.74
+    },
+    {
+      "eta_bin": "≥ 12 phút",
+      "surge_bin": "≥ 1.8x",
+      "n_q4": 18,
+      "cancel_q4": 12,
+      "rcr_q4_pct": 66.67,
+      "ci95_low_q4": 43.75,
+      "ci95_high_q4": 83.72,
+      "n_all_2y": 597,
+      "rcr_all_2y_pct": 68.17,
+      "ci95_low_2y": 64.33,
+      "ci95_high_2y": 71.78
+    }
+  ]
+}

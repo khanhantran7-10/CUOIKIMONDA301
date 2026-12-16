@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be Mobility Studio — Khối Vận hành Di chuyển TP.HCM (BE-MOB-DA-05)</title>
+
+  <!-- Google Font: Be Vietnam Pro (subset vietnamese, 100% tiếng Việt chuẩn) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&subset=vietnamese&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN với bảng màu chuẩn Be Group -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            be: {
+              navy: '#0F172A',
+              navyLight: '#1E293B',
+              yellow: '#FFC400',
+              yellowDark: '#E5B000',
+              canvas: '#F8FAFC',
+              danger: '#EF4444',
+              success: '#10B981',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- React 18 & ReactDOM 18 + Apache ECharts 5 -->
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+
+  <style>
+    html, body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Clean Executive PDF / Print Layout */
+    .print-only { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #FFFFFF !important; color: #0F172A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      main { padding: 0 !important; max-width: 100% !important; width: 100% !important; }
+      section, .rounded-2xl { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; }
+      canvas { max-width: 100% !important; height: auto !important; }
+      .overflow-x-auto { overflow: visible !important; }
+      .max-h-\[370px\], .max-h-\[380px\] { max-height: none !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#0F172A] antialiased">
+  <div id="root">
+    <div class="min-h-screen flex items-center justify-center bg-[#0F172A]">
+      <div class="text-center space-y-3">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#FFC400] text-[#0F172A] font-extrabold text-2xl shadow-md">be</div>
+        <p class="text-sm font-semibold text-slate-300">Đang khởi tạo Trung tâm Điều phối Di chuyển TP.HCM...</p>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

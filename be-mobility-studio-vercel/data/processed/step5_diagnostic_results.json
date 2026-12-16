@@ -1,0 +1,1756 @@
+{
+  "generated_at": "2026-12-15T09:02:22.197818",
+  "Q1": {
+    "overall": {
+      "total_requests_20pct": 2051473,
+      "est_total_requests_100pct": 10257365,
+      "fr_pct": 83.57,
+      "rcr_all_pct": 6.79,
+      "rcr_matched_pct": 7.22,
+      "dcr_all_pct": 3.76,
+      "dcr_matched_pct": 4.0,
+      "ndr_pct": 5.87
+    },
+    "by_zone_type": [
+      {
+        "zone_type": "Trung tâm",
+        "req_20pct": 899989,
+        "req_share_pct": 43.87,
+        "fr_pct": 85.17,
+        "ndr_pct": 5.87,
+        "ndr_ci95": [
+          5.82,
+          5.91
+        ],
+        "rcr_matched_pct": 5.61,
+        "rcr_ci95": [
+          5.56,
+          5.66
+        ],
+        "dcr_matched_pct": 3.91,
+        "lost_requests_20pct": 133456,
+        "lost_share_pct": 39.59
+      },
+      {
+        "zone_type": "Nội thành",
+        "req_20pct": 1034808,
+        "req_share_pct": 50.44,
+        "fr_pct": 83.64,
+        "ndr_pct": 5.84,
+        "ndr_ci95": [
+          5.79,
+          5.88
+        ],
+        "rcr_matched_pct": 7.14,
+        "rcr_ci95": [
+          7.09,
+          7.19
+        ],
+        "dcr_matched_pct": 4.03,
+        "lost_requests_20pct": 169292,
+        "lost_share_pct": 50.22
+      },
+      {
+        "zone_type": "Ven ngoại thành",
+        "req_20pct": 116676,
+        "req_share_pct": 5.69,
+        "fr_pct": 70.58,
+        "ndr_pct": 6.26,
+        "ndr_ci95": [
+          6.12,
+          6.4
+        ],
+        "rcr_matched_pct": 20.35,
+        "rcr_ci95": [
+          20.11,
+          20.59
+        ],
+        "dcr_matched_pct": 4.36,
+        "lost_requests_20pct": 34331,
+        "lost_share_pct": 10.18
+      }
+    ],
+    "top8_zones_by_ndr_eb": [
+      {
+        "zone_id": "Z29",
+        "zone_name": "Nhà Bè",
+        "zone_type": "Ven ngoại thành",
+        "req": 21355,
+        "ndr_pct": 6.81,
+        "ndr_eb_pct": 6.79,
+        "ndr_ci_low": 6.48,
+        "ndr_ci_high": 7.16,
+        "rcr_matched_pct": 21.06,
+        "lost_share_pct": 1.92
+      },
+      {
+        "zone_id": "Z21",
+        "zone_name": "Thủ Đức – Thảo Điền",
+        "zone_type": "Nội thành",
+        "req": 57226,
+        "ndr_pct": 6.23,
+        "ndr_eb_pct": 6.23,
+        "ndr_ci_low": 6.03,
+        "ndr_ci_high": 6.43,
+        "rcr_matched_pct": 7.33,
+        "lost_share_pct": 2.86
+      },
+      {
+        "zone_id": "Z11",
+        "zone_name": "Bình Thạnh – Nam",
+        "zone_type": "Nội thành",
+        "req": 62289,
+        "ndr_pct": 6.19,
+        "ndr_eb_pct": 6.19,
+        "ndr_ci_low": 6.01,
+        "ndr_ci_high": 6.38,
+        "rcr_matched_pct": 7.51,
+        "lost_share_pct": 3.16
+      },
+      {
+        "zone_id": "Z28",
+        "zone_name": "Bình Chánh – Tân Túc",
+        "zone_type": "Ven ngoại thành",
+        "req": 15734,
+        "ndr_pct": 6.18,
+        "ndr_eb_pct": 6.17,
+        "ndr_ci_low": 5.81,
+        "ndr_ci_high": 6.56,
+        "rcr_matched_pct": 20.02,
+        "lost_share_pct": 1.35
+      },
+      {
+        "zone_id": "Z27",
+        "zone_name": "Bình Chánh – Vĩnh Lộc",
+        "zone_type": "Ven ngoại thành",
+        "req": 19222,
+        "ndr_pct": 6.15,
+        "ndr_eb_pct": 6.15,
+        "ndr_ci_low": 5.82,
+        "ndr_ci_high": 6.5,
+        "rcr_matched_pct": 20.04,
+        "lost_share_pct": 1.66
+      },
+      {
+        "zone_id": "Z26",
+        "zone_name": "Củ Chi",
+        "zone_type": "Ven ngoại thành",
+        "req": 18589,
+        "ndr_pct": 6.14,
+        "ndr_eb_pct": 6.13,
+        "ndr_ci_low": 5.8,
+        "ndr_ci_high": 6.49,
+        "rcr_matched_pct": 20.6,
+        "lost_share_pct": 1.64
+      },
+      {
+        "zone_id": "Z30",
+        "zone_name": "Thủ Đức – Long Phước",
+        "zone_type": "Ven ngoại thành",
+        "req": 20413,
+        "ndr_pct": 6.13,
+        "ndr_eb_pct": 6.13,
+        "ndr_ci_low": 5.81,
+        "ndr_ci_high": 6.47,
+        "rcr_matched_pct": 20.0,
+        "lost_share_pct": 1.77
+      },
+      {
+        "zone_id": "Z25",
+        "zone_name": "Hóc Môn",
+        "zone_type": "Ven ngoại thành",
+        "req": 21363,
+        "ndr_pct": 6.09,
+        "ndr_eb_pct": 6.09,
+        "ndr_ci_low": 5.78,
+        "ndr_ci_high": 6.42,
+        "rcr_matched_pct": 20.28,
+        "lost_share_pct": 1.85
+      }
+    ],
+    "bottom5_zones_by_ndr_eb": [
+      {
+        "zone_id": "Z23",
+        "zone_name": "Thủ Đức – Hiệp Phú",
+        "zone_type": "Nội thành",
+        "req": 49599,
+        "ndr_pct": 5.47,
+        "ndr_eb_pct": 5.47,
+        "ndr_ci_low": 5.27,
+        "ndr_ci_high": 5.67
+      },
+      {
+        "zone_id": "Z12",
+        "zone_name": "Bình Thạnh – Bắc",
+        "zone_type": "Nội thành",
+        "req": 50107,
+        "ndr_pct": 5.48,
+        "ndr_eb_pct": 5.48,
+        "ndr_ci_low": 5.28,
+        "ndr_ci_high": 5.68
+      },
+      {
+        "zone_id": "Z18",
+        "zone_name": "Quận 7 – Phú Mỹ Hưng",
+        "zone_type": "Nội thành",
+        "req": 53496,
+        "ndr_pct": 5.59,
+        "ndr_eb_pct": 5.59,
+        "ndr_ci_low": 5.4,
+        "ndr_ci_high": 5.79
+      },
+      {
+        "zone_id": "Z24",
+        "zone_name": "Quận 12",
+        "zone_type": "Nội thành",
+        "req": 59143,
+        "ndr_pct": 5.66,
+        "ndr_eb_pct": 5.67,
+        "ndr_ci_low": 5.48,
+        "ndr_ci_high": 5.85
+      },
+      {
+        "zone_id": "Z14",
+        "zone_name": "Tân Bình – Bảy Hiền",
+        "zone_type": "Nội thành",
+        "req": 65812,
+        "ndr_pct": 5.71,
+        "ndr_eb_pct": 5.71,
+        "ndr_ci_low": 5.53,
+        "ndr_ci_high": 5.89
+      }
+    ],
+    "by_season": [
+      {
+        "season": "Mùa khô",
+        "req_20pct": 825150,
+        "fr_pct": 81.86,
+        "ndr_pct": 7.38,
+        "rcr_all_pct": 7.06,
+        "rcr_matched_pct": 7.62,
+        "dcr_matched_pct": 4.0
+      },
+      {
+        "season": "Mùa mưa",
+        "req_20pct": 1226323,
+        "fr_pct": 84.72,
+        "ndr_pct": 4.86,
+        "rcr_all_pct": 6.62,
+        "rcr_matched_pct": 6.95,
+        "dcr_matched_pct": 4.0
+      }
+    ],
+    "by_weekend": [
+      {
+        "is_weekend": "0",
+        "req_20pct": 1491211,
+        "fr_pct": 84.04,
+        "ndr_pct": 5.5,
+        "rcr_all_pct": 6.69,
+        "rcr_matched_pct": 7.08,
+        "dcr_matched_pct": 3.99
+      },
+      {
+        "is_weekend": "1",
+        "req_20pct": 560262,
+        "fr_pct": 82.31,
+        "ndr_pct": 6.88,
+        "rcr_all_pct": 7.07,
+        "rcr_matched_pct": 7.59,
+        "dcr_matched_pct": 4.02
+      }
+    ],
+    "by_year": [
+      {
+        "year": "2024",
+        "req_20pct": 993290,
+        "fr_pct": 82.36,
+        "ndr_pct": 6.87,
+        "rcr_all_pct": 7.01,
+        "rcr_matched_pct": 7.53,
+        "dcr_matched_pct": 4.03
+      },
+      {
+        "year": "2025",
+        "req_20pct": 1058183,
+        "fr_pct": 84.7,
+        "ndr_pct": 4.94,
+        "rcr_all_pct": 6.59,
+        "rcr_matched_pct": 6.93,
+        "dcr_matched_pct": 3.97
+      }
+    ],
+    "yoy_demand_growth_by_zone_type": {
+      "Nội thành": 6.24,
+      "Trung tâm": 6.78,
+      "Ven ngoại thành": 7.27
+    },
+    "monthly_trend": [
+      {
+        "ym": "2024-01",
+        "req": 83036,
+        "comp": 67928,
+        "rc": 6017,
+        "dc": 3068,
+        "nd": 6023,
+        "supply": 294428.8791,
+        "fr_pct": 81.81,
+        "ndr_pct": 7.25,
+        "rcr_pct": 7.25,
+        "dcr_pct": 3.69
+      },
+      {
+        "ym": "2024-02",
+        "req": 66546,
+        "comp": 44817,
+        "rc": 5933,
+        "dc": 2142,
+        "nd": 13654,
+        "supply": 144979.9967,
+        "fr_pct": 67.35,
+        "ndr_pct": 20.52,
+        "rcr_pct": 8.92,
+        "dcr_pct": 3.22
+      },
+      {
+        "ym": "2024-03",
+        "req": 83127,
+        "comp": 68439,
+        "rc": 5888,
+        "dc": 3176,
+        "nd": 5624,
+        "supply": 311236.4648,
+        "fr_pct": 82.33,
+        "ndr_pct": 6.77,
+        "rcr_pct": 7.08,
+        "dcr_pct": 3.82
+      },
+      {
+        "ym": "2024-04",
+        "req": 80277,
+        "comp": 66548,
+        "rc": 5612,
+        "dc": 3032,
+        "nd": 5085,
+        "supply": 310004.0609,
+        "fr_pct": 82.9,
+        "ndr_pct": 6.33,
+        "rcr_pct": 6.99,
+        "dcr_pct": 3.78
+      },
+      {
+        "ym": "2024-05",
+        "req": 84373,
+        "comp": 69956,
+        "rc": 5987,
+        "dc": 3191,
+        "nd": 5239,
+        "supply": 330637.0051,
+        "fr_pct": 82.91,
+        "ndr_pct": 6.21,
+        "rcr_pct": 7.1,
+        "dcr_pct": 3.78
+      },
+      {
+        "ym": "2024-06",
+        "req": 82166,
+        "comp": 68142,
+        "rc": 5802,
+        "dc": 3088,
+        "nd": 5134,
+        "supply": 325617.9557,
+        "fr_pct": 82.93,
+        "ndr_pct": 6.25,
+        "rcr_pct": 7.06,
+        "dcr_pct": 3.76
+      },
+      {
+        "ym": "2024-07",
+        "req": 85386,
+        "comp": 71266,
+        "rc": 5865,
+        "dc": 3274,
+        "nd": 4981,
+        "supply": 350115.6019,
+        "fr_pct": 83.46,
+        "ndr_pct": 5.83,
+        "rcr_pct": 6.87,
+        "dcr_pct": 3.83
+      },
+      {
+        "ym": "2024-08",
+        "req": 86223,
+        "comp": 72016,
+        "rc": 5972,
+        "dc": 3307,
+        "nd": 4928,
+        "supply": 360143.6693,
+        "fr_pct": 83.52,
+        "ndr_pct": 5.72,
+        "rcr_pct": 6.93,
+        "dcr_pct": 3.84
+      },
+      {
+        "ym": "2024-09",
+        "req": 83074,
+        "comp": 69736,
+        "rc": 5579,
+        "dc": 3144,
+        "nd": 4615,
+        "supply": 356767.0822,
+        "fr_pct": 83.94,
+        "ndr_pct": 5.56,
+        "rcr_pct": 6.72,
+        "dcr_pct": 3.78
+      },
+      {
+        "ym": "2024-10",
+        "req": 86995,
+        "comp": 73401,
+        "rc": 5800,
+        "dc": 3287,
+        "nd": 4507,
+        "supply": 385285.846,
+        "fr_pct": 84.37,
+        "ndr_pct": 5.18,
+        "rcr_pct": 6.67,
+        "dcr_pct": 3.78
+      },
+      {
+        "ym": "2024-11",
+        "req": 84486,
+        "comp": 71506,
+        "rc": 5477,
+        "dc": 3199,
+        "nd": 4304,
+        "supply": 383784.7818,
+        "fr_pct": 84.64,
+        "ndr_pct": 5.09,
+        "rcr_pct": 6.48,
+        "dcr_pct": 3.79
+      },
+      {
+        "ym": "2024-12",
+        "req": 87601,
+        "comp": 74340,
+        "rc": 5743,
+        "dc": 3359,
+        "nd": 4159,
+        "supply": 404434.7989,
+        "fr_pct": 84.86,
+        "ndr_pct": 4.75,
+        "rcr_pct": 6.56,
+        "dcr_pct": 3.83
+      },
+      {
+        "ym": "2025-01",
+        "req": 85585,
+        "comp": 65569,
+        "rc": 6742,
+        "dc": 3088,
+        "nd": 10186,
+        "supply": 302264.9794,
+        "fr_pct": 76.61,
+        "ndr_pct": 11.9,
+        "rcr_pct": 7.88,
+        "dcr_pct": 3.61
+      },
+      {
+        "ym": "2025-02",
+        "req": 71389,
+        "comp": 58540,
+        "rc": 5126,
+        "dc": 2579,
+        "nd": 5144,
+        "supply": 279984.1628,
+        "fr_pct": 82.0,
+        "ndr_pct": 7.21,
+        "rcr_pct": 7.18,
+        "dcr_pct": 3.61
+      },
+      {
+        "ym": "2025-03",
+        "req": 88025,
+        "comp": 74863,
+        "rc": 5683,
+        "dc": 3334,
+        "nd": 4145,
+        "supply": 421760.1104,
+        "fr_pct": 85.05,
+        "ndr_pct": 4.71,
+        "rcr_pct": 6.46,
+        "dcr_pct": 3.79
+      },
+      {
+        "ym": "2025-04",
+        "req": 86114,
+        "comp": 73841,
+        "rc": 5553,
+        "dc": 3169,
+        "nd": 3551,
+        "supply": 425385.4399,
+        "fr_pct": 85.75,
+        "ndr_pct": 4.12,
+        "rcr_pct": 6.45,
+        "dcr_pct": 3.68
+      },
+      {
+        "ym": "2025-05",
+        "req": 90049,
+        "comp": 76825,
+        "rc": 5798,
+        "dc": 3438,
+        "nd": 3988,
+        "supply": 449891.4518,
+        "fr_pct": 85.31,
+        "ndr_pct": 4.43,
+        "rcr_pct": 6.44,
+        "dcr_pct": 3.82
+      },
+      {
+        "ym": "2025-06",
+        "req": 87688,
+        "comp": 74978,
+        "rc": 5653,
+        "dc": 3341,
+        "nd": 3716,
+        "supply": 444399.9674,
+        "fr_pct": 85.51,
+        "ndr_pct": 4.24,
+        "rcr_pct": 6.45,
+        "dcr_pct": 3.81
+      },
+      {
+        "ym": "2025-07",
+        "req": 91826,
+        "comp": 78639,
+        "rc": 5902,
+        "dc": 3460,
+        "nd": 3825,
+        "supply": 471903.6998,
+        "fr_pct": 85.64,
+        "ndr_pct": 4.17,
+        "rcr_pct": 6.43,
+        "dcr_pct": 3.77
+      },
+      {
+        "ym": "2025-08",
+        "req": 91896,
+        "comp": 78632,
+        "rc": 5968,
+        "dc": 3478,
+        "nd": 3818,
+        "supply": 479731.9051,
+        "fr_pct": 85.57,
+        "ndr_pct": 4.15,
+        "rcr_pct": 6.49,
+        "dcr_pct": 3.78
+      },
+      {
+        "ym": "2025-09",
+        "req": 89048,
+        "comp": 76498,
+        "rc": 5562,
+        "dc": 3417,
+        "nd": 3571,
+        "supply": 473661.1717,
+        "fr_pct": 85.91,
+        "ndr_pct": 4.01,
+        "rcr_pct": 6.25,
+        "dcr_pct": 3.84
+      },
+      {
+        "ym": "2025-10",
+        "req": 92559,
+        "comp": 79573,
+        "rc": 5927,
+        "dc": 3557,
+        "nd": 3502,
+        "supply": 504244.3396,
+        "fr_pct": 85.97,
+        "ndr_pct": 3.78,
+        "rcr_pct": 6.4,
+        "dcr_pct": 3.84
+      },
+      {
+        "ym": "2025-11",
+        "req": 90554,
+        "comp": 77760,
+        "rc": 5847,
+        "dc": 3456,
+        "nd": 3491,
+        "supply": 490518.6323,
+        "fr_pct": 85.87,
+        "ndr_pct": 3.86,
+        "rcr_pct": 6.46,
+        "dcr_pct": 3.82
+      },
+      {
+        "ym": "2025-12",
+        "req": 93450,
+        "comp": 80581,
+        "rc": 5941,
+        "dc": 3595,
+        "nd": 3333,
+        "supply": 522069.35,
+        "fr_pct": 86.23,
+        "ndr_pct": 3.57,
+        "rcr_pct": 6.36,
+        "dcr_pct": 3.85
+      }
+    ],
+    "trend_tests_24m": {
+      "fr_spearman_rho": 0.8722,
+      "fr_p_value": 2.8072593384602832e-08,
+      "ndr_spearman_rho": -0.8739,
+      "ndr_p_value": 2.435005007374062e-08,
+      "req_spearman_rho": 0.86,
+      "req_p_value": 7.197415508022958e-08
+    },
+    "chi2_zone_type_status": {
+      "chi2": 31666.71,
+      "dof": 6,
+      "p_value": 0.0
+    },
+    "controlled_logistic_zone_type_vs_trung_tam": {
+      "controls": "hour (24h), rain_mm, service (beBike/beCar4/7), is_weekend",
+      "or_fail_noi_thanh_vs_trung_tam": 1.128,
+      "or_fail_ven_vs_trung_tam": 2.475,
+      "or_ndr_noi_thanh_vs_trung_tam": 0.994,
+      "or_ndr_ven_vs_trung_tam": 1.088
+    }
+  },
+  "Q2": {
+    "q4_2025_model_comparison": [
+      {
+        "model": "Baseline 1: Cùng khung tuần trước",
+        "pred_col": "pred_base1_lag7d",
+        "wape_pct": 28.689,
+        "mae": 3.593,
+        "rmse": 5.168,
+        "rel_improvement_vs_base1_pct": 0.0,
+        "rel_improvement_vs_base2_pct": -25.28
+      },
+      {
+        "model": "Baseline 2: Trung bình 4 tuần cùng khung",
+        "pred_col": "pred_base2_roll4w",
+        "wape_pct": 22.9,
+        "mae": 2.868,
+        "rmse": 4.094,
+        "rel_improvement_vs_base1_pct": 20.18,
+        "rel_improvement_vs_base2_pct": 0.0
+      },
+      {
+        "model": "ML 1: Poisson GLM (Chuẩn tuyến tính)",
+        "pred_col": "pred_glm_poisson",
+        "wape_pct": 23.949,
+        "mae": 3.0,
+        "rmse": 4.369,
+        "rel_improvement_vs_base1_pct": 16.52,
+        "rel_improvement_vs_base2_pct": -4.58
+      },
+      {
+        "model": "ML 2: HistGradientBoosting (Poisson)",
+        "pred_col": "pred_histgb",
+        "wape_pct": 20.754,
+        "mae": 2.6,
+        "rmse": 3.654,
+        "rel_improvement_vs_base1_pct": 27.66,
+        "rel_improvement_vs_base2_pct": 9.37
+      },
+      {
+        "model": "ML 3: LightGBM (lgb_l1_d6)",
+        "pred_col": "pred_lgbm",
+        "wape_pct": 20.666,
+        "mae": 2.589,
+        "rmse": 3.672,
+        "rel_improvement_vs_base1_pct": 27.96,
+        "rel_improvement_vs_base2_pct": 9.76
+      }
+    ],
+    "ablation_study_q4_2025": [
+      {
+        "feature_set": "1. Chỉ Độ trễ\n(Lags)",
+        "n_features": 16,
+        "wape_all": 21.198,
+        "wape_heavy_rain": 20.066,
+        "wape_event": 33.4
+      },
+      {
+        "feature_set": "2. + Lịch &\nKhu vực",
+        "n_features": 30,
+        "wape_all": 20.783,
+        "wape_heavy_rain": 19.881,
+        "wape_event": 32.867
+      },
+      {
+        "feature_set": "3. + Thời tiết\n(Mưa, Nhiệt độ)",
+        "n_features": 35,
+        "wape_all": 20.687,
+        "wape_heavy_rain": 18.539,
+        "wape_event": 32.286
+      },
+      {
+        "feature_set": "4. Đầy đủ\n(+ Sự kiện)",
+        "n_features": 38,
+        "wape_all": 20.666,
+        "wape_heavy_rain": 18.689,
+        "wape_event": 24.684
+      }
+    ],
+    "feature_importance_by_group": [
+      {
+        "group": "Độ trễ (Lags)",
+        "gain_pct": 93.17557465492308
+      },
+      {
+        "group": "Lịch, Lễ/Tết & Khu vực",
+        "gain_pct": 6.346472482607361
+      },
+      {
+        "group": "Thời tiết (Mưa & Nhiệt độ)",
+        "gain_pct": 0.4250546732878844
+      },
+      {
+        "group": "Sự kiện lớn",
+        "gain_pct": 0.05289818918168006
+      }
+    ],
+    "error_breakdown_by_zone_type": [
+      {
+        "group": "Trung tâm",
+        "n_cells": 4416,
+        "total_actual_req": 121493,
+        "wape_base1": 20.4,
+        "wape_base2": 16.38,
+        "wape_lgbm": 14.6,
+        "rel_imp_vs_base1_pct": 28.43
+      },
+      {
+        "group": "Nội thành",
+        "n_cells": 13248,
+        "total_actual_req": 139245,
+        "wape_base1": 32.86,
+        "wape_base2": 26.2,
+        "wape_lgbm": 23.74,
+        "rel_imp_vs_base1_pct": 27.74
+      },
+      {
+        "group": "Ven ngoại thành",
+        "n_cells": 4416,
+        "total_actual_req": 15825,
+        "wape_base1": 55.64,
+        "wape_base2": 43.86,
+        "wape_lgbm": 40.18,
+        "rel_imp_vs_base1_pct": 27.79
+      }
+    ]
+  },
+  "Q4": {
+    "model_performance_q4_2025": {
+      "logistic_regression": {
+        "auc_roc": 0.6377,
+        "avg_precision": 0.1611,
+        "brier_score": 0.05968,
+        "odds_ratio_eta_plus_1min": 1.2366,
+        "odds_ratio_surge_plus_0_5x": 2.0861
+      },
+      "lightgbm_classifier": {
+        "val_auc_roc": 0.6452,
+        "test_auc_roc": 0.6388,
+        "test_avg_precision": 0.1627,
+        "test_brier_score": 0.05947,
+        "best_iteration": 55
+      },
+      "acceptance_auc_ge_0_70": false
+    },
+    "confounding_diagnostics": {
+      "pearson_corr_eta_surge_all_2y": 0.1801,
+      "pearson_corr_eta_surge_q4_2025": 0.1327,
+      "naive_rcr_at_surge_1_0_pct": 6.33,
+      "naive_rcr_at_surge_ge_1_5_pct": 23.64,
+      "naive_diff_pp": 17.31,
+      "mean_eta_at_surge_1_0_min": 4.24,
+      "mean_eta_at_surge_ge_1_5_min": 7.05
+    },
+    "shap_top5": [
+      {
+        "feature": "pickup_eta_min",
+        "mean_abs_shap": 0.2578685362249728,
+        "share_pct": 65.43792907902066
+      },
+      {
+        "feature": "surge_multiplier",
+        "mean_abs_shap": 0.0769172514834507,
+        "share_pct": 19.518882455423046
+      },
+      {
+        "feature": "area_km2",
+        "mean_abs_shap": 0.024039428707680225,
+        "share_pct": 6.100358166616098
+      },
+      {
+        "feature": "pickup_zone",
+        "mean_abs_shap": 0.015558982943342297,
+        "share_pct": 3.948320478694852
+      },
+      {
+        "feature": "est_distance_km",
+        "mean_abs_shap": 0.003719615692987667,
+        "share_pct": 0.943907122141438
+      }
+    ],
+    "breakpoints": {
+      "eta_steepest_jump": {
+        "from_val": 8.0,
+        "to_val": 9.0,
+        "from_prob_pct": 9.192,
+        "to_prob_pct": 19.119,
+        "delta_pp": 9.927,
+        "slope_pp_per_unit": 9.927
+      },
+      "surge_steepest_jump": {
+        "from_val": 1.5,
+        "to_val": 1.6,
+        "from_prob_pct": 8.566,
+        "to_prob_pct": 16.394,
+        "delta_pp": 7.828,
+        "slope_pp_per_unit": 78.28
+      }
+    }
+  },
+  "Q5": {
+    "matched_citywide_rain_shock": {
+      "n_matched_strata": 15141,
+      "demand_change_pct": 11.91,
+      "supply_change_pct": 1.32,
+      "ndr_dry_pct": 5.03,
+      "ndr_wet_pct": 7.31,
+      "delta_ndr_pp": 2.28,
+      "wilcoxon_p_value": 0.18706143457046132
+    },
+    "service_rain_volume_lift": {
+      "beBike": 43.13,
+      "beCar": 62.52
+    },
+    "wet_ndr_heterogeneity_chi2": {
+      "chi2": 665.26,
+      "p_value": 1.7438509950577298e-121
+    },
+    "flood_vs_nonflood_zones_ext": {
+      "n_flood_zones_in_30": 18,
+      "n_nonflood_zones_in_30": 12,
+      "mean_delta_ndr_flood_pp": 2.81,
+      "median_delta_ndr_flood_pp": 1.77,
+      "mean_delta_ndr_nonflood_pp": 2.13,
+      "median_delta_ndr_nonflood_pp": 1.69,
+      "mann_whitney_u": 102.0,
+      "mann_whitney_p_one_sided": 0.6084177673692027,
+      "welch_t_p_two_sided": 0.36647929579772764
+    },
+    "lowlying_5zones_vs_other25": {
+      "zones": [
+        "Z09",
+        "Z11",
+        "Z19",
+        "Z21",
+        "Z29"
+      ],
+      "mean_delta_ndr_low5_pp": 7.21,
+      "mean_delta_ndr_other25_pp": 1.6,
+      "mann_whitney_u": 125.0,
+      "mann_whitney_p_one_sided": 0.0002796696754581986
+    },
+    "top10_most_rain_shocked_zones": [
+      {
+        "zone_id": "Z21",
+        "zone_name": "Thủ Đức – Thảo Điền",
+        "district": "Thủ Đức",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 1,
+        "d_req_pct": 14.05,
+        "d_sup_pct": 1.68,
+        "ndr_dry_pct": 4.842966481921351,
+        "ndr_wet_pct": 12.601390498261878,
+        "d_ndr_pp": 7.76
+      },
+      {
+        "zone_id": "Z11",
+        "zone_name": "Bình Thạnh – Nam",
+        "district": "Bình Thạnh",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 1,
+        "d_req_pct": 12.15,
+        "d_sup_pct": 0.86,
+        "ndr_dry_pct": 5.1760331074191805,
+        "ndr_wet_pct": 12.766524520255865,
+        "d_ndr_pp": 7.59
+      },
+      {
+        "zone_id": "Z29",
+        "zone_name": "Nhà Bè",
+        "district": "Nhà Bè",
+        "zone_type": "Ven ngoại thành",
+        "is_flood_ext": 1,
+        "d_req_pct": 15.86,
+        "d_sup_pct": -0.15,
+        "ndr_dry_pct": 5.555555555555555,
+        "ndr_wet_pct": 13.128930817610062,
+        "d_ndr_pp": 7.57
+      },
+      {
+        "zone_id": "Z09",
+        "zone_name": "Quận 8",
+        "district": "Quận 8",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 0,
+        "d_req_pct": 9.11,
+        "d_sup_pct": 1.2,
+        "ndr_dry_pct": 5.115263947619697,
+        "ndr_wet_pct": 11.981566820276496,
+        "d_ndr_pp": 6.87
+      },
+      {
+        "zone_id": "Z19",
+        "zone_name": "Quận 7 – Tân Thuận",
+        "district": "Quận 7",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 1,
+        "d_req_pct": 12.13,
+        "d_sup_pct": 2.26,
+        "ndr_dry_pct": 4.919097673319948,
+        "ndr_wet_pct": 11.194610002591345,
+        "d_ndr_pp": 6.28
+      },
+      {
+        "zone_id": "Z28",
+        "zone_name": "Bình Chánh – Tân Túc",
+        "district": "Bình Chánh",
+        "zone_type": "Ven ngoại thành",
+        "is_flood_ext": 0,
+        "d_req_pct": 10.99,
+        "d_sup_pct": 1.21,
+        "ndr_dry_pct": 5.128205128205128,
+        "ndr_wet_pct": 7.289293849658314,
+        "d_ndr_pp": 2.16
+      },
+      {
+        "zone_id": "Z25",
+        "zone_name": "Hóc Môn",
+        "district": "Hóc Môn",
+        "zone_type": "Ven ngoại thành",
+        "is_flood_ext": 0,
+        "d_req_pct": 14.18,
+        "d_sup_pct": 2.62,
+        "ndr_dry_pct": 4.918909285332383,
+        "ndr_wet_pct": 6.998444790046657,
+        "d_ndr_pp": 2.08
+      },
+      {
+        "zone_id": "Z20",
+        "zone_name": "Bình Tân",
+        "district": "Bình Tân",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 0,
+        "d_req_pct": 4.49,
+        "d_sup_pct": 3.79,
+        "ndr_dry_pct": 4.952887170814206,
+        "ndr_wet_pct": 6.996047430830039,
+        "d_ndr_pp": 2.04
+      },
+      {
+        "zone_id": "Z07",
+        "zone_name": "Quận 4",
+        "district": "Quận 4",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 0,
+        "d_req_pct": 14.45,
+        "d_sup_pct": 1.06,
+        "ndr_dry_pct": 4.720585378488636,
+        "ndr_wet_pct": 6.659142212189615,
+        "d_ndr_pp": 1.94
+      },
+      {
+        "zone_id": "Z13",
+        "zone_name": "Tân Bình – Sân bay",
+        "district": "Tân Bình",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 1,
+        "d_req_pct": 10.54,
+        "d_sup_pct": 1.8,
+        "ndr_dry_pct": 5.195576337860907,
+        "ndr_wet_pct": 7.112687954046291,
+        "d_ndr_pp": 1.92
+      }
+    ],
+    "bottom5_least_rain_shocked_zones": [
+      {
+        "zone_id": "Z17",
+        "zone_name": "Gò Vấp – Tây",
+        "district": "Gò Vấp",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 1,
+        "d_ndr_pp": 0.82
+      },
+      {
+        "zone_id": "Z06",
+        "zone_name": "Phú Nhuận",
+        "district": "Phú Nhuận",
+        "zone_type": "Trung tâm",
+        "is_flood_ext": 0,
+        "d_ndr_pp": 0.92
+      },
+      {
+        "zone_id": "Z24",
+        "zone_name": "Quận 12",
+        "district": "Quận 12",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 1,
+        "d_ndr_pp": 1.02
+      },
+      {
+        "zone_id": "Z16",
+        "zone_name": "Gò Vấp – Đông",
+        "district": "Gò Vấp",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 1,
+        "d_ndr_pp": 1.17
+      },
+      {
+        "zone_id": "Z14",
+        "zone_name": "Tân Bình – Bảy Hiền",
+        "district": "Tân Bình",
+        "zone_type": "Nội thành",
+        "is_flood_ext": 1,
+        "d_ndr_pp": 1.23
+      }
+    ],
+    "by_hour_top5_delta_ndr": [
+      {
+        "hour": 17,
+        "ndr_dry_pct": 4.37,
+        "ndr_wet_pct": 7.92,
+        "d_req_pct": 15.99,
+        "d_sup_pct": 2.01,
+        "d_ndr_pp": 3.55
+      },
+      {
+        "hour": 18,
+        "ndr_dry_pct": 4.49,
+        "ndr_wet_pct": 7.85,
+        "d_req_pct": 14.77,
+        "d_sup_pct": 1.23,
+        "d_ndr_pp": 3.36
+      },
+      {
+        "hour": 20,
+        "ndr_dry_pct": 5.65,
+        "ndr_wet_pct": 8.95,
+        "d_req_pct": 12.54,
+        "d_sup_pct": -0.66,
+        "d_ndr_pp": 3.3
+      },
+      {
+        "hour": 19,
+        "ndr_dry_pct": 4.62,
+        "ndr_wet_pct": 7.8,
+        "d_req_pct": 14.03,
+        "d_sup_pct": 1.51,
+        "d_ndr_pp": 3.18
+      },
+      {
+        "hour": 16,
+        "ndr_dry_pct": 4.53,
+        "ndr_wet_pct": 7.49,
+        "d_req_pct": 13.93,
+        "d_sup_pct": 1.87,
+        "d_ndr_pp": 2.96
+      }
+    ]
+  },
+  "Q6": {
+    "new_drivers_2024_2025_activated": 5389,
+    "never_activated_drivers": 11,
+    "overall_km_survival_pct": {
+      "day30": 92.77,
+      "day60": 81.08,
+      "day90": 73.45,
+      "day180": 68.77,
+      "median_days": null
+    },
+    "geph_w1_2_landmark_km_unstratified": [
+      {
+        "quartile": "Q1 (Thấp nhất)",
+        "n_drivers": 1294,
+        "becar_share_pct": 4.25,
+        "median_geph_vnd": 38059.0,
+        "surv_30d_pct": 92.04,
+        "surv_60d_pct": 76.33,
+        "surv_90d_pct": 65.24,
+        "surv_180d_pct": 61.41
+      },
+      {
+        "quartile": "Q2",
+        "n_drivers": 1294,
+        "becar_share_pct": 6.03,
+        "median_geph_vnd": 52286.0,
+        "surv_30d_pct": 97.41,
+        "surv_60d_pct": 89.38,
+        "surv_90d_pct": 84.9,
+        "surv_180d_pct": 79.7
+      },
+      {
+        "quartile": "Q3",
+        "n_drivers": 1293,
+        "becar_share_pct": 20.57,
+        "median_geph_vnd": 67391.0,
+        "surv_30d_pct": 96.24,
+        "surv_60d_pct": 88.87,
+        "surv_90d_pct": 83.14,
+        "surv_180d_pct": 77.18
+      },
+      {
+        "quartile": "Q4 (Cao nhất)",
+        "n_drivers": 1294,
+        "becar_share_pct": 86.71,
+        "median_geph_vnd": 108009.0,
+        "surv_30d_pct": 90.94,
+        "surv_60d_pct": 74.48,
+        "surv_90d_pct": 64.43,
+        "surv_180d_pct": 60.55
+      }
+    ],
+    "geph_unstratified_logrank_all_p": 8.276461662502039e-28,
+    "geph_unstratified_logrank_q1_vs_q4_p": 0.5439662336947259,
+    "geph_w1_2_landmark_km_stratified": [
+      {
+        "quartile": "Q1 (Thấp nhất)",
+        "n_drivers": 1295,
+        "becar_share_pct": 29.42,
+        "median_geph_vnd": 38070.0,
+        "surv_30d_pct": 90.0,
+        "surv_60d_pct": 71.33,
+        "surv_90d_pct": 57.62,
+        "surv_180d_pct": 53.84
+      },
+      {
+        "quartile": "Q2",
+        "n_drivers": 1293,
+        "becar_share_pct": 29.39,
+        "median_geph_vnd": 49081.0,
+        "surv_30d_pct": 93.36,
+        "surv_60d_pct": 80.39,
+        "surv_90d_pct": 72.68,
+        "surv_180d_pct": 69.11
+      },
+      {
+        "quartile": "Q3",
+        "n_drivers": 1293,
+        "becar_share_pct": 29.39,
+        "median_geph_vnd": 59404.0,
+        "surv_30d_pct": 96.0,
+        "surv_60d_pct": 85.75,
+        "surv_90d_pct": 79.6,
+        "surv_180d_pct": 74.05
+      },
+      {
+        "quartile": "Q4 (Cao nhất)",
+        "n_drivers": 1294,
+        "becar_share_pct": 29.37,
+        "median_geph_vnd": 76195.0,
+        "surv_30d_pct": 97.13,
+        "surv_60d_pct": 90.82,
+        "surv_90d_pct": 86.15,
+        "surv_180d_pct": 80.27
+      }
+    ],
+    "geph_stratified_logrank_all_p": 9.413732080559345e-42,
+    "geph_stratified_logrank_q1_vs_q4_p": 1.3050267695771927e-38,
+    "geph_within_service_km": {
+      "beBike": {
+        "logrank_p": 2.719117427642153e-42,
+        "quartiles": [
+          {
+            "quartile": "Q1 (Thấp nhất)",
+            "n": 914,
+            "median_geph_vnd": 34727.0,
+            "surv_90d_pct": 61.49
+          },
+          {
+            "quartile": "Q2",
+            "n": 913,
+            "median_geph_vnd": 47118.0,
+            "surv_90d_pct": 82.2
+          },
+          {
+            "quartile": "Q3",
+            "n": 913,
+            "median_geph_vnd": 57162.0,
+            "surv_90d_pct": 89.13
+          },
+          {
+            "quartile": "Q4 (Cao nhất)",
+            "n": 914,
+            "median_geph_vnd": 70617.0,
+            "surv_90d_pct": 91.46
+          }
+        ]
+      },
+      "beCar": {
+        "logrank_p": 1.785285942161646e-09,
+        "quartiles": [
+          {
+            "quartile": "Q1 (Thấp nhất)",
+            "n": 381,
+            "median_geph_vnd": 66100.0,
+            "surv_90d_pct": 48.2
+          },
+          {
+            "quartile": "Q2",
+            "n": 380,
+            "median_geph_vnd": 91360.0,
+            "surv_90d_pct": 49.3
+          },
+          {
+            "quartile": "Q3",
+            "n": 380,
+            "median_geph_vnd": 112542.0,
+            "surv_90d_pct": 56.71
+          },
+          {
+            "quartile": "Q4 (Cao nhất)",
+            "n": 380,
+            "median_geph_vnd": 140518.0,
+            "surv_90d_pct": 73.51
+          }
+        ]
+      }
+    },
+    "policy_break_detected": {
+      "pre_period": "2024-03 -> 2025-03 (TB thưởng ~15.500 đ/ca, ~29,3% ca có thưởng)",
+      "post_period": "2025-05 -> 2025-12 (TB thưởng ~8.300 đ/ca, ~25,0% ca có thưởng — cắt giảm ~46–49%)",
+      "n_pre_drivers": 2770,
+      "n_post_drivers": 2080,
+      "pre_surv_30d_pct": 94.73,
+      "post_surv_30d_pct": 89.87,
+      "pre_surv_60d_pct": 85.2,
+      "post_surv_60d_pct": 76.1,
+      "pre_surv_90d_pct": 79.03,
+      "post_surv_90d_pct": 66.27,
+      "logrank_120d_aligned_p": 5.717866611971526e-22
+    },
+    "home_zone_type_km": [
+      {
+        "home_zone_type": "Trung tâm",
+        "n": 480,
+        "surv_30d_pct": 93.54,
+        "surv_60d_pct": 85.79,
+        "surv_90d_pct": 81.22
+      },
+      {
+        "home_zone_type": "Nội thành",
+        "n": 3895,
+        "surv_30d_pct": 93.92,
+        "surv_60d_pct": 83.33,
+        "surv_90d_pct": 76.02
+      },
+      {
+        "home_zone_type": "Ven ngoại thành",
+        "n": 1014,
+        "surv_30d_pct": 87.97,
+        "surv_60d_pct": 70.03,
+        "surv_90d_pct": 59.56
+      }
+    ],
+    "home_zone_type_logrank_p": 6.24326682296809e-20,
+    "cox_ph_landmark": [
+      {
+        "variable": "geph_10k",
+        "hazard_ratio": 0.92054641858635,
+        "ci95_low": 0.8991287367541981,
+        "ci95_high": 0.9424742799693405,
+        "p": 5.476353245345878e-12
+      },
+      {
+        "variable": "online_hours_w1_2",
+        "hazard_ratio": 1.000089968789515,
+        "ci95_low": 0.9980828929042822,
+        "ci95_high": 1.002101080765976,
+        "p": 0.9300573207991457
+      },
+      {
+        "variable": "incentive_share_10pct",
+        "hazard_ratio": 0.9172160134079501,
+        "ci95_low": 0.8677706554522694,
+        "ci95_high": 0.9694787556667347,
+        "p": 0.002241087198406427
+      },
+      {
+        "variable": "is_post_cut",
+        "hazard_ratio": 1.0530096946041783,
+        "ci95_low": 0.8825926363758267,
+        "ci95_high": 1.2563320508581963,
+        "p": 0.5663485375227879
+      },
+      {
+        "variable": "is_becar",
+        "hazard_ratio": 2.862684874512051,
+        "ci95_low": 2.4793901176802713,
+        "ci95_high": 3.305234070396039,
+        "p": 1.221369675609368e-46
+      },
+      {
+        "variable": "is_ven",
+        "hazard_ratio": 1.3987169512900361,
+        "ci95_low": 1.2325471478353094,
+        "ci95_high": 1.587289470639792,
+        "p": 1.991228769231273e-07
+      },
+      {
+        "variable": "is_trungtam",
+        "hazard_ratio": 0.8905742295120178,
+        "ci95_low": 0.74720663491344,
+        "ci95_high": 1.0614499674013245,
+        "p": 0.19564776947500392
+      }
+    ],
+    "cox_concordance": 0.6605,
+    "sensitivity_30_45_60d": {
+      "churn_30d_rate_new_pct": 36.86,
+      "churn_45d_rate_new_pct": 36.08,
+      "churn_60d_rate_new_pct": 35.24,
+      "churn_30d_rate_all_pct": 34.78,
+      "resurrected_30d_pct": 1.03
+    },
+    "monthly_incentive_series": [
+      {
+        "ym": "2024-01",
+        "shifts": 46272,
+        "pct_with_inc": 27.05,
+        "mean_inc": 11772.0
+      },
+      {
+        "ym": "2024-02",
+        "shifts": 22758,
+        "pct_with_inc": 26.87,
+        "mean_inc": 11854.0
+      },
+      {
+        "ym": "2024-03",
+        "shifts": 48882,
+        "pct_with_inc": 28.36,
+        "mean_inc": 14073.0
+      },
+      {
+        "ym": "2024-04",
+        "shifts": 48715,
+        "pct_with_inc": 28.76,
+        "mean_inc": 15033.0
+      },
+      {
+        "ym": "2024-05",
+        "shifts": 51826,
+        "pct_with_inc": 29.41,
+        "mean_inc": 16103.0
+      },
+      {
+        "ym": "2024-06",
+        "shifts": 51107,
+        "pct_with_inc": 29.22,
+        "mean_inc": 15745.0
+      },
+      {
+        "ym": "2024-07",
+        "shifts": 54962,
+        "pct_with_inc": 29.24,
+        "mean_inc": 14985.0
+      },
+      {
+        "ym": "2024-08",
+        "shifts": 56492,
+        "pct_with_inc": 29.31,
+        "mean_inc": 15408.0
+      },
+      {
+        "ym": "2024-09",
+        "shifts": 55874,
+        "pct_with_inc": 29.6,
+        "mean_inc": 15365.0
+      },
+      {
+        "ym": "2024-10",
+        "shifts": 60353,
+        "pct_with_inc": 29.86,
+        "mean_inc": 16397.0
+      },
+      {
+        "ym": "2024-11",
+        "shifts": 60324,
+        "pct_with_inc": 29.59,
+        "mean_inc": 16337.0
+      },
+      {
+        "ym": "2024-12",
+        "shifts": 63365,
+        "pct_with_inc": 29.39,
+        "mean_inc": 16057.0
+      },
+      {
+        "ym": "2025-01",
+        "shifts": 47517,
+        "pct_with_inc": 28.67,
+        "mean_inc": 14088.0
+      },
+      {
+        "ym": "2025-02",
+        "shifts": 44037,
+        "pct_with_inc": 27.29,
+        "mean_inc": 12477.0
+      },
+      {
+        "ym": "2025-03",
+        "shifts": 66158,
+        "pct_with_inc": 30.11,
+        "mean_inc": 16318.0
+      },
+      {
+        "ym": "2025-04",
+        "shifts": 66685,
+        "pct_with_inc": 27.74,
+        "mean_inc": 12385.0
+      },
+      {
+        "ym": "2025-05",
+        "shifts": 70601,
+        "pct_with_inc": 24.92,
+        "mean_inc": 8333.0
+      },
+      {
+        "ym": "2025-06",
+        "shifts": 69700,
+        "pct_with_inc": 25.17,
+        "mean_inc": 8397.0
+      },
+      {
+        "ym": "2025-07",
+        "shifts": 74000,
+        "pct_with_inc": 24.91,
+        "mean_inc": 8299.0
+      },
+      {
+        "ym": "2025-08",
+        "shifts": 75101,
+        "pct_with_inc": 25.0,
+        "mean_inc": 8332.0
+      },
+      {
+        "ym": "2025-09",
+        "shifts": 74537,
+        "pct_with_inc": 24.8,
+        "mean_inc": 8235.0
+      },
+      {
+        "ym": "2025-10",
+        "shifts": 79472,
+        "pct_with_inc": 25.05,
+        "mean_inc": 8316.0
+      },
+      {
+        "ym": "2025-11",
+        "shifts": 77254,
+        "pct_with_inc": 25.16,
+        "mean_inc": 8397.0
+      },
+      {
+        "ym": "2025-12",
+        "shifts": 82185,
+        "pct_with_inc": 24.9,
+        "mean_inc": 8303.0
+      }
+    ]
+  },
+  "Q3_driver_cancel_tests": {
+    "overall_dcr_matched_pct": 4.0,
+    "by_eta_band_pct": {
+      "≤4p": 3.86,
+      "4–7p": 4.02,
+      "7–10p": 4.62,
+      ">10p": 4.54
+    },
+    "chi2_eta_p": 2.2594706514586234e-53,
+    "by_zone_type_pct": {
+      "Nội thành": 4.03,
+      "Trung tâm": 3.91,
+      "Ven ngoại thành": 4.36
+    },
+    "chi2_zone_type_p": 6.109363185328078e-13,
+    "by_rain_pct": {
+      "0": 3.99,
+      "1": 4.08
+    },
+    "chi2_rain_p": 0.13153965105861204,
+    "by_distance_pct": {
+      "≤3km": 4.64,
+      "3–7km": 3.84,
+      "7–12km": 3.82,
+      ">12km": 3.79
+    },
+    "chi2_dist_p": 5.705258990678633e-120,
+    "chi2_payment_p": 0.0,
+    "top10pct_drivers_share_of_all_dc_pct": 27.25,
+    "driver_dcr_p10_p50_p90": [
+      2.13,
+      3.94,
+      6.1
+    ]
+  },
+  "Q7": {
+    "event_dispersal_study": {
+      "n_dispersal_zone_hours": 312,
+      "demand_lift_x": 2.07,
+      "supply_lift_x": 0.99,
+      "dispersal_ndr_pct": 22.46,
+      "baseline_ndr_pct": 7.3,
+      "delta_ndr_pp": 15.16,
+      "dispersal_median_eta_min": 4.45,
+      "baseline_median_eta_min": 4.3,
+      "wilcoxon_demand_p": 3.6303741381126437e-25,
+      "by_venue_zone": [
+        {
+          "zone_id": "Z01",
+          "zone_name": "Quận 1 – Bến Thành",
+          "n_hours": 53,
+          "demand_lift_x": 2.48,
+          "base_ndr_pct": 6.78,
+          "ev_ndr_pct": 36.19
+        },
+        {
+          "zone_id": "Z05",
+          "zone_name": "Quận 10",
+          "n_hours": 44,
+          "demand_lift_x": 2.36,
+          "base_ndr_pct": 7.06,
+          "ev_ndr_pct": 14.53
+        },
+        {
+          "zone_id": "Z10",
+          "zone_name": "Quận 11",
+          "n_hours": 50,
+          "demand_lift_x": 2.38,
+          "base_ndr_pct": 6.17,
+          "ev_ndr_pct": 19.8
+        },
+        {
+          "zone_id": "Z13",
+          "zone_name": "Tân Bình – Sân bay",
+          "n_hours": 52,
+          "demand_lift_x": 2.15,
+          "base_ndr_pct": 7.2,
+          "ev_ndr_pct": 28.57
+        },
+        {
+          "zone_id": "Z18",
+          "zone_name": "Quận 7 – Phú Mỹ Hưng",
+          "n_hours": 50,
+          "demand_lift_x": 1.21,
+          "base_ndr_pct": 4.58,
+          "ev_ndr_pct": 5.52
+        },
+        {
+          "zone_id": "Z21",
+          "zone_name": "Thủ Đức – Thảo Điền",
+          "n_hours": 63,
+          "demand_lift_x": 2.33,
+          "base_ndr_pct": 6.88,
+          "ev_ndr_pct": 17.89
+        }
+      ]
+    },
+    "tet_window_analysis": [
+      {
+        "tet_phase": "Cận Tết 7 ngày",
+        "n_days": 14,
+        "avg_daily_req_20pct": 3289.5,
+        "req_vs_normal_pct": 15.84,
+        "avg_daily_sup_hrs": 6488.894692857143,
+        "sup_vs_normal_pct": -50.52,
+        "fr_pct": 62.24,
+        "ndr_pct": 25.17,
+        "rcr_all_pct": 9.48,
+        "dsr_100pct": 2.53
+      },
+      {
+        "tet_phase": "Ngày thường",
+        "n_days": 687,
+        "avg_daily_req_20pct": 2839.5807860262007,
+        "req_vs_normal_pct": 0.0,
+        "avg_daily_sup_hrs": 13113.427301310043,
+        "sup_vs_normal_pct": 0.0,
+        "fr_pct": 84.47,
+        "ndr_pct": 5.08,
+        "rcr_all_pct": 6.67,
+        "dsr_100pct": 1.08
+      },
+      {
+        "tet_phase": "Sau Tết 7 ngày",
+        "n_days": 14,
+        "avg_daily_req_20pct": 2063.285714285714,
+        "req_vs_normal_pct": -27.34,
+        "avg_daily_sup_hrs": 5875.916357142857,
+        "sup_vs_normal_pct": -55.19,
+        "fr_pct": 75.28,
+        "ndr_pct": 13.05,
+        "rcr_all_pct": 8.34,
+        "dsr_100pct": 1.76
+      },
+      {
+        "tet_phase": "Trong Tết (Chính thức)",
+        "n_days": 16,
+        "avg_daily_req_20pct": 1608.875,
+        "req_vs_normal_pct": -43.34,
+        "avg_daily_sup_hrs": 2576.21511875,
+        "sup_vs_normal_pct": -80.35,
+        "fr_pct": 63.01,
+        "ndr_pct": 23.84,
+        "rcr_all_pct": 9.95,
+        "dsr_100pct": 3.12
+      }
+    ]
+  },
+  "Q8": {
+    "pareto_top20pct_slots_count": 48,
+    "pareto_top20pct_nd_share_pct": 50.68,
+    "annual_city_nd_100pct": 301308,
+    "annual_top20pct_nd_100pct": 152695,
+    "q4_city_nd_100pct": 51630,
+    "q4_top48_nd_100pct": 25855,
+    "assumptions": {
+      "sample_multiplier_k": 5,
+      "p_completed_given_matched": 0.8879,
+      "mean_est_fare_vnd": 70565.0,
+      "be_hcm_take_rate_pct": 23.9,
+      "high_risk_eta8_or_surge15_rc_annual_100pct": 92868
+    },
+    "whatif_scenarios_top20_dispatch": [
+      {
+        "scenario": "Thận trọng (Hấp thụ 30% thiếu xe Top 20%)",
+        "capture_rate_pct": 30,
+        "annual_nd_reduced_100pct": 45808,
+        "annual_extra_completed_trips": 40671,
+        "q4_extra_completed_trips": 6887,
+        "annual_extra_gmv_vnd_bn": 2.87,
+        "annual_be_net_rev_vnd_bn": 0.69,
+        "annual_incentive_cost_vnd_bn": 0.49,
+        "annual_net_contribution_vnd_bn": 0.2,
+        "roi_multiple": 1.41
+      },
+      {
+        "scenario": "Cơ sở (Hấp thụ 45% thiếu xe Top 20%)",
+        "capture_rate_pct": 45,
+        "annual_nd_reduced_100pct": 68713,
+        "annual_extra_completed_trips": 61007,
+        "q4_extra_completed_trips": 10330,
+        "annual_extra_gmv_vnd_bn": 4.3,
+        "annual_be_net_rev_vnd_bn": 1.03,
+        "annual_incentive_cost_vnd_bn": 0.61,
+        "annual_net_contribution_vnd_bn": 0.42,
+        "roi_multiple": 1.69
+      },
+      {
+        "scenario": "Lạc quan (Hấp thụ 60% thiếu xe Top 20%)",
+        "capture_rate_pct": 60,
+        "annual_nd_reduced_100pct": 91617,
+        "annual_extra_completed_trips": 81342,
+        "q4_extra_completed_trips": 13773,
+        "annual_extra_gmv_vnd_bn": 5.74,
+        "annual_be_net_rev_vnd_bn": 1.37,
+        "annual_incentive_cost_vnd_bn": 0.69,
+        "annual_net_contribution_vnd_bn": 0.68,
+        "roi_multiple": 1.98
+      }
+    ],
+    "top10_annual_deficit_slots": [
+      {
+        "zone_id": "Z01",
+        "zone_name": "Quận 1 – Bến Thành",
+        "zone_type": "Trung tâm",
+        "bucket_3h": "B6",
+        "ndr_pct": 5.85,
+        "nd_100_annual": 4850.0
+      },
+      {
+        "zone_id": "Z04",
+        "zone_name": "Quận 5",
+        "zone_type": "Trung tâm",
+        "bucket_3h": "B6",
+        "ndr_pct": 6.01,
+        "nd_100_annual": 4630.0
+      },
+      {
+        "zone_id": "Z03",
+        "zone_name": "Quận 3",
+        "zone_type": "Trung tâm",
+        "bucket_3h": "B6",
+        "ndr_pct": 5.52,
+        "nd_100_annual": 4620.0
+      },
+      {
+        "zone_id": "Z02",
+        "zone_name": "Quận 1 – Đa Kao",
+        "zone_type": "Trung tâm",
+        "bucket_3h": "B6",
+        "ndr_pct": 5.61,
+        "nd_100_annual": 4595.0
+      },
+      {
+        "zone_id": "Z05",
+        "zone_name": "Quận 10",
+        "zone_type": "Trung tâm",
+        "bucket_3h": "B6",
+        "ndr_pct": 5.57,
+        "nd_100_annual": 4535.0
+      },
+      {
+        "zone_id": "Z06",
+        "zone_name": "Phú Nhuận",
+        "zone_type": "Trung tâm",
+        "bucket_3h": "B6",
+        "ndr_pct": 5.71,
+        "nd_100_annual": 3937.5
+      },
+      {
+        "zone_id": "Z03",
+        "zone_name": "Quận 3",
+        "zone_type": "Trung tâm",
+        "bucket_3h": "B2",
+        "ndr_pct": 6.0,
+        "nd_100_annual": 3935.0
+      },
+      {
+        "zone_id": "Z01",
+        "zone_name": "Quận 1 – Bến Thành",
+        "zone_type": "Trung tâm",
+        "bucket_3h": "B2",
+        "ndr_pct": 6.03,
+        "nd_100_annual": 3907.5
+      },
+      {
+        "zone_id": "Z01",
+        "zone_name": "Quận 1 – Bến Thành",
+        "zone_type": "Trung tâm",
+        "bucket_3h": "B5",
+        "ndr_pct": 5.47,
+        "nd_100_annual": 3890.0
+      },
+      {
+        "zone_id": "Z03",
+        "zone_name": "Quận 3",
+        "zone_type": "Trung tâm",
+        "bucket_3h": "B5",
+        "ndr_pct": 5.43,
+        "nd_100_annual": 3875.0
+      }
+    ]
+  },
+  "elapsed_seconds": 15.94
+}
