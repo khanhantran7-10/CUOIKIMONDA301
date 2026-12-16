@@ -352,7 +352,7 @@ function App() {
     { value: { activeData, filters, filteredKpi, selectedZonesSet, user, catalog } },
     h(
       'div',
-      { className: 'min-h-screen bg-[#F8FAFC] p-2 sm:p-3 lg:p-4' },
+      { className: 'min-h-screen bg-[#F1F5F9] p-2 sm:p-3 lg:p-4' },
 
       // Toast Notification
       toast &&
@@ -368,37 +368,42 @@ function App() {
         'div',
         { className: 'max-w-[1680px] mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/90 overflow-x-clip flex flex-col min-h-[calc(100vh-2rem)]' },
 
-        // STICKY TOP CHROME: COMPACT HEADER + 1-ROW HORIZONTAL NAVIGATION TABS
+        // STICKY TOP CHROME: OBSIDIAN EXECUTIVE HEADER + FROSTED WHITE 4-ITEM NAVIGATION BAR
         h(
           'div',
-          { className: 'no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 rounded-t-3xl' },
+          { className: 'no-print sticky top-0 z-40 rounded-t-3xl shadow-sm' },
 
-          // ROW 1: COMPACT TOP HEADER BAR
+          // ROW 1: OBSIDIAN GLOSSY BLACK HEADER BAR
           h(
             'header',
-            { className: 'px-3 sm:px-5 py-2.5 flex flex-wrap lg:flex-row items-center justify-between gap-2.5' },
+            { className: 'obsidian-header rounded-t-3xl px-3 sm:px-5 py-2.5 flex flex-wrap lg:flex-row items-center justify-between gap-2.5 text-white' },
 
-            // Left: Brand Logo + Be Mobility Studio
+            // Left: Brand Logo + Be Mobility Studio (White / Be Gold)
             h(
               'button',
               { type: 'button', onClick: () => navigateTo('home'), className: 'flex items-center gap-2.5 text-left group shrink-0' },
-              h('div', { className: 'w-9 h-9 rounded-xl bg-[#FFC400] text-[#0F172A] font-extrabold text-lg flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform shrink-0' }, 'be'),
+              h('div', { className: 'w-9 h-9 rounded-xl bg-[#FFC400] text-[#090D16] font-extrabold text-lg flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0' }, 'be'),
               h(
                 'div',
                 null,
-                h('div', { className: 'font-extrabold text-sm sm:text-[15px] text-[#0F172A] tracking-tight leading-tight' }, 'Be Mobility Studio'),
-                h('div', { className: 'hidden sm:block text-[11px] text-slate-500 font-medium leading-tight' }, 'Vận hành Di chuyển TP.HCM • BE-MOB-DA-05')
+                h(
+                  'div',
+                  { className: 'font-extrabold text-sm sm:text-[15px] text-white tracking-tight leading-tight flex items-center gap-1.5' },
+                  'Be Mobility ',
+                  h('span', { className: 'text-[#FFC400]' }, 'Studio')
+                ),
+                h('div', { className: 'hidden sm:block text-[11px] text-slate-300 font-medium leading-tight' }, 'Vận hành Di chuyển TP.HCM • BE-MOB-DA-05')
               )
             ),
 
-            // Center: Working Quick Search
+            // Center: Executive Glossy Black Quick Search
             h(
               'div',
               { className: 'relative flex-1 min-w-[200px] max-w-sm order-3 xl:order-2' },
               h(
                 'div',
                 { className: 'relative flex items-center' },
-                h('span', { className: 'absolute left-3 text-slate-400 pointer-events-none' }, h(Icon, { name: 'search', className: 'w-3.5 h-3.5' })),
+                h('span', { className: 'absolute left-3 text-[#FFC400] pointer-events-none z-10' }, h(Icon, { name: 'search', className: 'w-3.5 h-3.5' })),
                 h('input', {
                   ref: searchRef,
                   type: 'text',
@@ -407,15 +412,15 @@ function App() {
                   onBlur: () => setTimeout(() => setSearchFocused(false), 180),
                   onChange: (e) => setSearchQuery(e.target.value),
                   placeholder: 'Tìm Q1–Q8, chỉ số, khu vực... [ESC]',
-                  className: 'w-full pl-8 pr-11 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-[#0F172A] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#FFC400] focus:border-[#FFC400]',
+                  className: 'glossy-search w-full pl-8 pr-11 py-1.5 rounded-xl text-xs font-medium text-white placeholder-slate-400 caret-[#FFC400]',
                 }),
-                h('span', { className: 'absolute right-2 px-1.5 py-0.5 rounded bg-slate-200/80 text-[10px] font-bold text-slate-500 pointer-events-none' }, 'ESC')
+                h('span', { className: 'absolute right-2 px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-semibold text-slate-300 border border-white/15 pointer-events-none' }, 'ESC')
               ),
               searchFocused &&
                 searchQuery.trim().length > 0 &&
                 h(
                   'div',
-                  { className: 'absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200 p-1.5 z-50 space-y-0.5' },
+                  { className: 'absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200 p-1.5 z-50 space-y-0.5 text-[#0F172A]' },
                   searchResults.length === 0
                     ? h('div', { className: 'p-3 text-xs text-slate-500 text-center' }, 'Không tìm thấy mục khớp từ khóa.')
                     : searchResults.map((hit, idx) =>
@@ -443,7 +448,7 @@ function App() {
                 )
             ),
 
-            // Right: Data Source + Export + Compact Trust Badge + User Pill + Logout
+            // Right: Translucent Dark Action Buttons + Trust Badge + User Pill + Logout
             h(
               'div',
               { className: 'flex flex-wrap items-center gap-1.5 sm:gap-2 order-2 xl:order-3' },
@@ -452,10 +457,10 @@ function App() {
                 {
                   type: 'button',
                   onClick: () => setDataModalOpen(true),
-                  className: 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-[#0F172A] whitespace-nowrap transition-colors',
+                  className: 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 text-xs font-semibold whitespace-nowrap transition-colors',
                   title: `Nguồn hiện tại: ${activeData.sourceLabel}`,
                 },
-                h(Icon, { name: 'database', className: 'w-3.5 h-3.5' }),
+                h(Icon, { name: 'database', className: 'w-3.5 h-3.5 text-[#FFC400]' }),
                 h('span', { className: 'hidden sm:inline' }, 'Nguồn dữ liệu'),
                 activeData.sourceMode === 'CUSTOM' && h('span', { className: 'w-2 h-2 rounded-full bg-[#FFC400]' })
               ),
@@ -470,19 +475,19 @@ function App() {
                   type: 'button',
                   onClick: () => setTrustOpen(true),
                   title: `Độ tin cậy Dữ liệu & Mô hình (Tải ${loadMs} ms)`,
-                  className: 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold whitespace-nowrap transition-colors',
+                  className: 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 text-xs font-semibold whitespace-nowrap transition-colors',
                 },
-                h(Icon, { name: 'shield', className: 'w-3.5 h-3.5 text-emerald-600 shrink-0' }),
+                h(Icon, { name: 'shield', className: 'w-3.5 h-3.5 text-emerald-400 shrink-0' }),
                 h('span', null, 'Độ tin cậy')
               ),
               h(
                 'div',
                 {
                   title: `${user.name} · ${user.roleLabel}`,
-                  className: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/90 text-xs whitespace-nowrap max-w-[190px]',
+                  className: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs whitespace-nowrap max-w-[190px]',
                 },
-                h('span', { className: 'w-2 h-2 rounded-full bg-[#FFC400] ring-2 ring-[#0F172A]/20 shrink-0' }),
-                h('span', { className: 'font-semibold text-[#0F172A] truncate' }, user.name)
+                h('span', { className: 'w-2 h-2 rounded-full bg-[#FFC400] shrink-0' }),
+                h('span', { className: 'font-semibold text-slate-100 truncate' }, user.name)
               ),
               h(
                 'button',
@@ -490,7 +495,7 @@ function App() {
                   type: 'button',
                   onClick: handleLogout,
                   title: `Đăng xuất (${user.name} · ${user.roleLabel})`,
-                  className: 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-700 text-xs font-bold whitespace-nowrap transition-colors',
+                  className: 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-red-500/25 text-slate-100 hover:text-red-200 border border-white/15 text-xs font-semibold whitespace-nowrap transition-colors',
                 },
                 h(Icon, { name: 'logout', className: 'w-3.5 h-3.5' }),
                 h('span', { className: 'hidden lg:inline' }, 'Đăng xuất')
@@ -498,12 +503,12 @@ function App() {
             )
           ),
 
-          // ROW 2: 4-ITEM EXECUTIVE NAVIGATION BAR (1 ROW STICKY + DROPDOWN BG1-BG10)
+          // ROW 2: FROSTED WHITE 4-ITEM EXECUTIVE NAVIGATION BAR (Active = Obsidian Glossy Black + Be Gold)
           h(
             'nav',
             {
               'aria-label': 'Điều hướng chính Be Mobility Studio',
-              className: 'border-t border-slate-100 bg-[#F8FAFC]/95 px-3 sm:px-5 py-1.5',
+              className: 'bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-5 py-1.5',
             },
             h(
               'div',
@@ -515,10 +520,10 @@ function App() {
                   type: 'button',
                   onClick: () => navigateTo('home'),
                   title: 'Tổng quan — Danh sách 5 thành viên & KPI cốt lõi',
-                  className: `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all ${
+                  className: `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                     activeSection === 'home'
-                      ? 'bg-[#0F172A] text-[#FFC400] border-[#0F172A] ring-1 ring-[#FFC400]/70 shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200/90 hover:bg-amber-50 hover:border-[#FFC400] hover:text-[#0F172A]'
+                      ? 'glossy-black bg-[#0B1120] text-[#FFC400] border-[#0B1120] ring-1 ring-[#FFC400]/50 shadow-md'
+                      : 'bg-transparent text-[#475569] border-transparent hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                   }`,
                 },
                 h(Icon, { name: 'home', className: 'w-3.5 h-3.5 shrink-0' }),
@@ -532,10 +537,10 @@ function App() {
                   type: 'button',
                   onClick: () => navigateTo('secF'),
                   title: 'Dashboard Điều phối (BG6) — 3 Trang Cung–Cầu, Hủy chuyến & Tài xế mới',
-                  className: `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all ${
+                  className: `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                     activeSection === 'secF'
-                      ? 'bg-[#0F172A] text-[#FFC400] border-[#0F172A] ring-1 ring-[#FFC400]/70 shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200/90 hover:bg-amber-50 hover:border-[#FFC400] hover:text-[#0F172A]'
+                      ? 'glossy-black bg-[#0B1120] text-[#FFC400] border-[#0B1120] ring-1 ring-[#FFC400]/50 shadow-md'
+                      : 'bg-transparent text-[#475569] border-transparent hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                   }`,
                 },
                 h(Icon, { name: 'radar', className: 'w-3.5 h-3.5 shrink-0' }),
@@ -549,10 +554,10 @@ function App() {
                   type: 'button',
                   onClick: () => navigateTo('secG', 'chat'),
                   title: 'Trợ lý Be AI (BG7) — AI Agent Điều phối & Kiểm thử 30 câu',
-                  className: `inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all ${
+                  className: `inline-flex items-center gap-1.5 pl-2 pr-3.5 py-1 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                     activeSection === 'secG'
-                      ? 'bg-[#0F172A] text-[#FFC400] border-[#0F172A] ring-1 ring-[#FFC400]/70 shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200/90 hover:bg-amber-50 hover:border-[#FFC400] hover:text-[#0F172A]'
+                      ? 'glossy-black bg-[#0B1120] text-[#FFC400] border-[#0B1120] ring-1 ring-[#FFC400]/50 shadow-md'
+                      : 'bg-transparent text-[#475569] border-transparent hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                   }`,
                 },
                 h('img', {
@@ -580,12 +585,12 @@ function App() {
                     'aria-haspopup': 'menu',
                     onClick: () => setDocsMenuOpen((o) => !o),
                     title: activeDocItem ? `${activeDocItem.title} — ${activeDocItem.sub}` : 'Mở danh sách Hồ sơ & Báo cáo BG1–BG10',
-                    className: `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all ${
+                    className: `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                       activeDocItem
-                        ? 'bg-[#0F172A] text-[#FFC400] border-[#0F172A] ring-1 ring-[#FFC400]/70 shadow-xs'
+                        ? 'glossy-black bg-[#0B1120] text-[#FFC400] border-[#0B1120] ring-1 ring-[#FFC400]/50 shadow-md'
                         : docsMenuOpen
-                          ? 'bg-amber-50 text-[#0F172A] border-[#FFC400] shadow-xs'
-                          : 'bg-white text-slate-700 border-slate-200/90 hover:bg-amber-50 hover:border-[#FFC400] hover:text-[#0F172A]'
+                          ? 'bg-[#F1F5F9] text-[#0F172A] border-slate-200'
+                          : 'bg-transparent text-[#475569] border-transparent hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                     }`,
                   },
                   h(Icon, { name: 'folder', className: 'w-3.5 h-3.5 shrink-0' }),
@@ -654,7 +659,7 @@ function App() {
           { className: 'flex-1 flex flex-col min-h-0' },
           h(
             'main',
-            { className: 'flex-1 min-w-0 p-4 sm:p-5 lg:p-6 bg-[#F8FAFC]/60 overflow-x-hidden' },
+            { className: 'flex-1 min-w-0 p-4 sm:p-5 lg:p-6 bg-[#F1F5F9]/80 overflow-x-hidden' },
 
             // PRINT-ONLY EXECUTIVE HEADER
             h(
@@ -700,7 +705,7 @@ function App() {
                 // 3 Sub-tabs Bar + Global Filter Bar
                 h(
                   'div',
-                  { className: 'bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/90 space-y-3 no-print' },
+                  { className: 'be-card rounded-2xl p-3.5 border-t-2 border-t-[#0F172A] space-y-3 no-print' },
                   h(
                     'div',
                     { className: 'flex flex-wrap items-center justify-between gap-2' },
@@ -719,7 +724,7 @@ function App() {
                             type: 'button',
                             onClick: () => setDashTab(k),
                             className: `px-3.5 py-2 rounded-lg whitespace-nowrap transition-all ${
-                              dashTab === k ? 'bg-[#0F172A] text-[#FFC400] shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'
+                              dashTab === k ? 'glossy-black bg-[#0B1120] text-[#FFC400] shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'
                             }`,
                           },
                           lbl
@@ -772,7 +777,7 @@ function App() {
                       'div',
                       { className: 'inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-semibold' },
                       [['ALL', 'Tất cả'], ['RAIN', 'Có mưa'], ['DRY', 'Không mưa']].map(([k, lbl]) =>
-                        h('button', { key: k, type: 'button', onClick: () => setFilters((f) => ({ ...f, weather: k })), className: `px-2.5 py-1 rounded-lg whitespace-nowrap ${filters.weather === k ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}` }, lbl)
+                        h('button', { key: k, type: 'button', onClick: () => setFilters((f) => ({ ...f, weather: k })), className: `px-2.5 py-1 rounded-lg whitespace-nowrap transition-all ${filters.weather === k ? 'glossy-black bg-[#0B1120] text-[#FFC400]' : 'text-slate-600 hover:text-[#0F172A]'}` }, lbl)
                       )
                     ),
                     isFiltered &&

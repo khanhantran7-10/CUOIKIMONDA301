@@ -364,10 +364,10 @@ export function Page1Dispatch({
     // Top 5 Shortage Table Tomorrow (<2 minute decision, zero wrapping!)
     h(
       'section',
-      { className: 'bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden' },
+      { className: 'be-card rounded-2xl overflow-hidden' },
       h(
         'div',
-        { className: 'bg-[#0F172A] text-white px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3' },
+        { className: 'obsidian-header text-white px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3' },
         h(
           'div',
           { className: 'flex items-start gap-3' },
@@ -534,7 +534,7 @@ export function Page1Dispatch({
 
       h(
         'div',
-        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
+        { className: 'w-full be-card rounded-2xl p-5' },
         h(
           'div',
           { className: 'flex flex-wrap items-center justify-between gap-2 mb-3' },
@@ -552,7 +552,7 @@ export function Page1Dispatch({
               {
                 onClick: () => setHeatmapMetric('ndr'),
                 title: 'Tỷ lệ yêu cầu không tìm được tài xế (NDR)',
-                className: `px-3 py-1 rounded-lg whitespace-nowrap transition-all ${heatmapMetric === 'ndr' ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}`,
+                className: `px-3 py-1 rounded-lg whitespace-nowrap transition-all ${heatmapMetric === 'ndr' ? 'glossy-black bg-[#0B1120] text-[#FFC400]' : 'text-slate-600 hover:text-[#0F172A]'}`,
               },
               'Tỷ lệ thiếu xe (%)'
             ),
@@ -561,7 +561,7 @@ export function Page1Dispatch({
               {
                 onClick: () => setHeatmapMetric('rcr'),
                 title: 'Tỷ lệ khách hủy sau khi đã có xe nhận cuốc (RCR)',
-                className: `px-3 py-1 rounded-lg whitespace-nowrap transition-all ${heatmapMetric === 'rcr' ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}`,
+                className: `px-3 py-1 rounded-lg whitespace-nowrap transition-all ${heatmapMetric === 'rcr' ? 'glossy-black bg-[#0B1120] text-[#FFC400]' : 'text-slate-600 hover:text-[#0F172A]'}`,
               },
               'Tỷ lệ khách hủy (%)'
             )
@@ -576,7 +576,7 @@ export function Page1Dispatch({
 
       h(
         'div',
-        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
+        { className: 'w-full be-card rounded-2xl p-5' },
         h(
           'div',
           { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
@@ -590,8 +590,8 @@ export function Page1Dispatch({
             h(
               'div',
               { className: 'inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold no-print' },
-              h('button', { onClick: () => setFcView('7d'), className: `px-2.5 py-1 rounded-lg whitespace-nowrap ${fcView === '7d' ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}` }, '7 ngày tới'),
-              h('button', { onClick: () => setFcView('q4'), className: `px-2.5 py-1 rounded-lg whitespace-nowrap ${fcView === 'q4' ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}` }, 'Cả Quý 4')
+              h('button', { onClick: () => setFcView('7d'), className: `px-2.5 py-1 rounded-lg whitespace-nowrap transition-all ${fcView === '7d' ? 'glossy-black bg-[#0B1120] text-[#FFC400]' : 'text-slate-600 hover:text-[#0F172A]'}` }, '7 ngày tới'),
+              h('button', { onClick: () => setFcView('q4'), className: `px-2.5 py-1 rounded-lg whitespace-nowrap transition-all ${fcView === 'q4' ? 'glossy-black bg-[#0B1120] text-[#FFC400]' : 'text-slate-600 hover:text-[#0F172A]'}` }, 'Cả Quý 4')
             )
         ),
         h(EChartBox, { option: forecastOption, height: 420, title: 'So sánh Nhu cầu Thực tế và Dự báo AI (Quý 4/2025)' })
@@ -599,7 +599,7 @@ export function Page1Dispatch({
 
       h(
         'div',
-        { className: 'w-full bg-gradient-to-br from-[#0F172A] to-[#1E293B] text-white rounded-2xl p-5 shadow-sm' },
+        { className: 'w-full bg-gradient-to-br from-[#0B1120] via-[#111827] to-[#1E293B] text-white rounded-2xl p-5 shadow-md border border-[#FFC400]/25' },
         h(
           'div',
           { className: 'flex items-center justify-between gap-2' },

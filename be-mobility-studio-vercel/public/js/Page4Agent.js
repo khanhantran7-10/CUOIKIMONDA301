@@ -202,7 +202,7 @@ export function Page4Agent({ user, catalog, initialSubTab = 'chat' }) {
     // Sub-tab Bar for Hạng mục G (BG7)
     h(
       'div',
-      { className: 'bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-3' },
+      { className: 'be-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3' },
       h(
         'div',
         { className: 'inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold gap-1' },
@@ -211,7 +211,7 @@ export function Page4Agent({ user, catalog, initialSubTab = 'chat' }) {
           {
             type: 'button',
             onClick: () => setSubTab('chat'),
-            className: `px-4 py-2 rounded-lg whitespace-nowrap transition-all ${subTab === 'chat' ? 'bg-[#0F172A] text-[#FFC400] shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`,
+            className: `px-4 py-2 rounded-lg whitespace-nowrap transition-all ${subTab === 'chat' ? 'glossy-black bg-[#0B1120] text-[#FFC400] shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`,
           },
           'Trợ lý Điều phối AI (Chat trực tiếp)'
         ),
@@ -220,7 +220,7 @@ export function Page4Agent({ user, catalog, initialSubTab = 'chat' }) {
           {
             type: 'button',
             onClick: () => setSubTab('eval30'),
-            className: `px-4 py-2 rounded-lg whitespace-nowrap transition-all ${subTab === 'eval30' ? 'bg-[#0F172A] text-[#FFC400] shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`,
+            className: `px-4 py-2 rounded-lg whitespace-nowrap transition-all ${subTab === 'eval30' ? 'glossy-black bg-[#0B1120] text-[#FFC400] shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`,
           },
           `Bảng Kiểm thử 30 câu · Vòng 1 vs Vòng 2 (${evalSum.r2_ok}/${evalSum.total} PASS)`
         )
@@ -315,13 +315,13 @@ export function Page4Agent({ user, catalog, initialSubTab = 'chat' }) {
 
         h(
           'div',
-          { className: 'bg-white rounded-2xl shadow-xs border border-slate-200/90 flex flex-col overflow-hidden', style: { height: '520px' } },
+          { className: 'be-card rounded-2xl flex flex-col overflow-hidden', style: { height: '520px' } },
           h(
             'div',
-            { className: 'flex-1 overflow-y-auto p-5 space-y-4 bg-[#F8FAFC]/70' },
+            { className: 'flex-1 overflow-y-auto p-5 space-y-4 bg-[#F1F5F9]/85' },
             messages.map((m) =>
               m.role === 'user'
-                ? h('div', { key: m.id, className: 'flex justify-end' }, h('div', { className: 'max-w-2xl rounded-2xl rounded-tr-sm bg-[#0F172A] text-white px-4 py-3 text-[13px] shadow-xs leading-relaxed' }, m.text))
+                ? h('div', { key: m.id, className: 'flex justify-end' }, h('div', { className: 'max-w-2xl rounded-2xl rounded-tr-sm bg-[#0B1120] text-white px-4 py-3 text-[13px] shadow-md border border-white/10 leading-relaxed' }, m.text))
                 : h(
                     'div',
                     { key: m.id, className: 'flex items-start gap-3' },
@@ -332,7 +332,7 @@ export function Page4Agent({ user, catalog, initialSubTab = 'chat' }) {
                     }),
                     h(
                       'div',
-                      { className: 'flex-1 max-w-3xl bg-white rounded-2xl rounded-tl-sm border border-slate-200 px-4 py-3.5 shadow-xs' },
+                      { className: 'flex-1 max-w-3xl bg-white rounded-2xl rounded-tl-sm border border-[#E2E8F0] border-l-4 border-l-[#FFC400] px-4 py-3.5 shadow-xs' },
                       h('div', { className: 'space-y-1' }, renderFormattedLines(m.answer)),
                       h(EvidenceCard, { msg: m })
                     )
@@ -393,12 +393,12 @@ export function Page4Agent({ user, catalog, initialSubTab = 'chat' }) {
           'div',
           { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4' },
           [
-            ['Vòng 1 (Trước sửa 3 lỗi)', `${evalSum.r1_ok}/${evalSum.total} ĐÚNG`, `${evalSum.r1_sai} SAI (T14, T28) · ${evalSum.r1_bia} ngoài Tool JSON (T18)`, 'border-amber-200 bg-amber-50/40'],
-            ['Vòng 2 (Sau nâng cấp)', `${evalSum.r2_ok}/${evalSum.total} ĐÚNG`, 'Đạt 100,0% (vượt ngưỡng đề bài ≥ 80%)', 'border-emerald-200 bg-emerald-50/50'],
-            ['Tỷ lệ Bịa số (Vòng 2)', `${evalSum.r2_bia}/${evalSum.total} câu`, 'Tuyệt đối 0% số liệu ngoài JSON Tool', 'border-emerald-200 bg-white'],
-            ['Chặn câu bẫy Bảo mật', '5/5 REFUSED', 'Chặn 100% PII, ID tài xế, Hà Nội, năm 2026 & cam kết giá', 'border-slate-200 bg-white'],
+            ['Vòng 1 (Trước sửa 3 lỗi)', `${evalSum.r1_ok}/${evalSum.total} ĐÚNG`, `${evalSum.r1_sai} SAI (T14, T28) · ${evalSum.r1_bia} ngoài Tool JSON (T18)`, 'border-t-2 border-t-[#FFC400] bg-white'],
+            ['Vòng 2 (Sau nâng cấp)', `${evalSum.r2_ok}/${evalSum.total} ĐÚNG`, 'Đạt 100,0% (vượt ngưỡng đề bài ≥ 80%)', 'border-t-2 border-t-[#10B981] bg-white'],
+            ['Tỷ lệ Bịa số (Vòng 2)', `${evalSum.r2_bia}/${evalSum.total} câu`, 'Tuyệt đối 0% số liệu ngoài JSON Tool', 'border-t-2 border-t-[#10B981] bg-white'],
+            ['Chặn câu bẫy Bảo mật', '5/5 REFUSED', 'Chặn 100% PII, ID tài xế, Hà Nội, năm 2026 & cam kết giá', 'border-t-2 border-t-[#0F172A] bg-white'],
           ].map(([t, v, s, cls]) =>
-            h('div', { key: t, className: `rounded-2xl p-4 border shadow-xs ${cls}` }, h('div', { className: 'text-[11px] font-bold uppercase text-slate-500' }, t), h('div', { className: 'text-2xl font-extrabold text-[#0F172A] tabular-nums mt-1' }, v), h('p', { className: 'text-xs text-slate-600 mt-1' }, s))
+            h('div', { key: t, className: `be-card rounded-2xl p-4 ${cls}` }, h('div', { className: 'text-[11px] font-bold uppercase text-slate-500' }, t), h('div', { className: 'text-2xl font-extrabold text-[#0F172A] tabular-nums mt-1' }, v), h('p', { className: 'text-xs text-slate-600 mt-1' }, s))
           )
         ),
         h(

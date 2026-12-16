@@ -2,9 +2,12 @@ import { h, BE_FONT } from './utils.js';
 
 const { useEffect, useRef, useState } = window.React;
 
+export const BE_CHART_COLORS = ['#0F172A', '#FFC400', '#10B981', '#EF4444', '#3B82F6', '#64748B'];
+
 function enhanceOptionTypography(option) {
   if (!option || typeof option !== 'object') return option;
   const out = {
+    color: BE_CHART_COLORS,
     textStyle: { fontFamily: BE_FONT, fontSize: 12.5, color: '#334155' },
     ...option,
   };
@@ -133,7 +136,7 @@ export function EChartBox({ option, height = 400, className = '', title = '', ex
           },
           h(
             'div',
-            { className: 'px-5 py-3.5 bg-[#0F172A] text-white flex items-center justify-between gap-3 shrink-0' },
+            { className: 'px-5 py-3.5 obsidian-header text-white flex items-center justify-between gap-3 shrink-0' },
             h(
               'div',
               { className: 'min-w-0' },

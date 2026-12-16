@@ -30,11 +30,11 @@ export function ExportMenu({ activeTab, onExportCsv, onPrintPdf }) {
       {
         type: 'button',
         onClick: () => setOpen((v) => !v),
-        className: 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold shadow-sm transition-colors',
+        className: 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 text-xs font-semibold whitespace-nowrap transition-colors',
       },
-      h(Icon, { name: 'download', className: 'w-4 h-4 text-[#FFC400]' }),
-      'Xuất báo cáo',
-      h('span', { className: 'text-[10px] text-slate-400 ml-0.5' }, '▾')
+      h(Icon, { name: 'download', className: 'w-3.5 h-3.5 text-[#FFC400]' }),
+      h('span', { className: 'hidden sm:inline' }, 'Xuất báo cáo'),
+      h('span', { className: 'text-[10px] text-slate-300 ml-0.5' }, '▾')
     ),
     open &&
       h(

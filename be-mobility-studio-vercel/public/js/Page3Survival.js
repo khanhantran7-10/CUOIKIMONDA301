@@ -381,7 +381,7 @@ export function Page3Survival({ survival, filters, filteredKpi, overview, source
       { className: 'space-y-6' },
       h(
         'div',
-        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
+        { className: 'w-full be-card rounded-2xl p-5' },
         h(
           'div',
           { className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3' },
@@ -405,7 +405,7 @@ export function Page3Survival({ survival, filters, filteredKpi, overview, source
                 {
                   key: k,
                   onClick: () => setKmMode(k),
-                  className: `px-2.5 py-1 rounded-lg whitespace-nowrap transition-all ${kmMode === k ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}`,
+                  className: `px-2.5 py-1 rounded-lg whitespace-nowrap transition-all ${kmMode === k ? 'glossy-black bg-[#0B1120] text-[#FFC400]' : 'text-slate-600 hover:text-[#0F172A]'}`,
                 },
                 lbl
               )
@@ -434,7 +434,7 @@ export function Page3Survival({ survival, filters, filteredKpi, overview, source
 
       h(
         'div',
-        { className: 'w-full bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3' },
+        { className: 'w-full be-card rounded-2xl p-5 space-y-3' },
         h(
           'div',
           null,
@@ -459,7 +459,7 @@ export function Page3Survival({ survival, filters, filteredKpi, overview, source
       { className: 'grid grid-cols-1 xl:grid-cols-12 gap-6' },
       h(
         'div',
-        { className: 'xl:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80' },
+        { className: 'xl:col-span-7 be-card rounded-2xl p-5' },
         h(
           'div',
           { className: 'mb-3' },

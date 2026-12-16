@@ -93,14 +93,14 @@ function ZoomableImageCard({ src, caption }) {
 function SectionHeader({ code, title, desc, docFile }) {
   return h(
     'div',
-    { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3' },
+    { className: 'be-card rounded-2xl p-5 border-t-2 border-t-[#FFC400] flex flex-col sm:flex-row sm:items-center justify-between gap-3' },
     h(
       'div',
       null,
       h(
         'div',
         { className: 'inline-flex items-center gap-2 mb-1' },
-        h('span', { className: 'px-2.5 py-0.5 rounded-full bg-[#0F172A] text-[#FFC400] text-[11px] font-extrabold whitespace-nowrap' }, code),
+        h('span', { className: 'px-2.5 py-0.5 rounded-full glossy-black bg-[#0B1120] text-[#FFC400] text-[11px] font-extrabold whitespace-nowrap' }, code),
         h('span', { className: 'text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full whitespace-nowrap' }, 'Đã kiểm toán PASS')
       ),
       h('h2', { className: 'text-lg sm:text-xl font-extrabold text-[#0F172A]' }, title),
@@ -381,7 +381,7 @@ export function SectionC({ catalog }) {
     // PROMINENT 2-STEP STEPPER BAR (Navy #0F172A & Be Yellow #FFC400)
     h(
       'div',
-      { className: 'bg-[#0F172A] rounded-2xl p-3 sm:p-4 shadow-md border border-slate-800 no-print' },
+      { className: 'obsidian-header rounded-2xl p-3 sm:p-4 shadow-md border border-[#FFC400]/20 no-print' },
       h(
         'div',
         { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
@@ -1704,24 +1704,105 @@ export function SectionE({ catalog }) {
 // ============================================================================
 // HẠNG MỤC H (BG8 – BG10): 4 Sơ đồ SVG sắc nét, 2 Kịch bản thật, 5 Đề xuất, OPEX/ROI & Kho BG1–BG10
 // ============================================================================
-function SvgBox({ x, y, w, h: bh, title, sub, fill = '#FFFFFF', stroke = '#CBD5E1', titleColor = '#0F172A', subColor = '#475569' }) {
+function wrapSvgText(text, maxChars) {
+  const s = String(text || '').trim();
+  if (!s) return [];
+  if (s.length <= maxChars) return [s];
+  const words = s.split(' ');
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length <= maxChars || !cur) {
+      cur = next;
+    } else {
+      lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, 2);
+}
+
+function SvgBox({ x, y, w, h: bh = 68, title, sub, fill = '#FFFFFF', stroke = '#CBD5E1', titleColor = '#0F172A', subColor = '#475569' }) {
+  const boxH = Math.max(bh, 64);
+  const innerW = Math.max(w - 28, 80); // >= 14px left & right padding
+  const titleLines = wrapSvgText(title, Math.max(14, Math.floor(innerW / 6.7)));
+  const subLines = sub ? wrapSvgText(sub, Math.max(16, Math.floor(innerW / 5.7))) : [];
+  const cx = x + w / 2;
+
+  const lineSpecs = [];
+  titleLines.forEach((ln) => lineSpecs.push({ txt: ln, size: 12, weight: 700, color: titleColor, lh: 15 }));
+  subLines.forEach((ln) => lineSpecs.push({ txt: ln, size: 10.5, weight: 500, color: subColor, lh: 13.5 }));
+  const totalH = lineSpecs.reduce((acc, it) => acc + it.lh, 0);
+  let curY = y + (boxH - totalH) / 2 + 11;
+
   return h(
     'g',
     null,
-    h('rect', { x, y, width: w, height: bh, rx: 12, fill, stroke, strokeWidth: 1.6 }),
-    h('text', { x: x + w / 2, y: y + (sub ? bh / 2 - 5 : bh / 2 + 4), textAnchor: 'middle', fill: titleColor, fontSize: 11.5, fontWeight: 800 }, title),
-    sub && h('text', { x: x + w / 2, y: y + bh / 2 + 11, textAnchor: 'middle', fill: subColor, fontSize: 9.8, fontWeight: 600 }, sub)
+    h('rect', { x, y, width: w, height: boxH, rx: 12, fill, stroke, strokeWidth: 1.6 }),
+    lineSpecs.map((it, idx) => {
+      const el = h(
+        'text',
+        {
+          key: idx,
+          x: cx,
+          y: curY,
+          textAnchor: 'middle',
+          fill: it.color,
+          fontSize: it.size,
+          fontWeight: it.weight,
+        },
+        it.txt
+      );
+      curY += it.lh;
+      return el;
+    })
   );
 }
 
-function SvgDiamond({ cx, cy, rx, ry, l1, l2, fill = '#FEF3C7', stroke = '#D97706' }) {
-  const pts = `${cx},${cy - ry} ${cx + rx},${cy} ${cx},${cy + ry} ${cx - rx},${cy}`;
+function SvgDiamond({ cx, cy, rx = 86, ry = 44, l1, l2, fill = '#FFFBEB', stroke = '#D97706' }) {
+  const safeRx = Math.max(rx, 82);
+  const safeRy = Math.max(ry, 42);
+  const pts = `${cx},${cy - safeRy} ${cx + safeRx},${cy} ${cx},${cy + safeRy} ${cx - safeRx},${cy}`;
   return h(
     'g',
     null,
     h('polygon', { points: pts, fill, stroke, strokeWidth: 1.7 }),
-    h('text', { x: cx, y: cy - (l2 ? 3 : -3), textAnchor: 'middle', fill: '#0F172A', fontSize: 10.5, fontWeight: 800 }, l1),
-    l2 && h('text', { x: cx, y: cy + 11, textAnchor: 'middle', fill: '#92400E', fontSize: 9.5, fontWeight: 700 }, l2)
+    h('text', { x: cx, y: cy - (l2 ? 4 : -4), textAnchor: 'middle', fill: '#0F172A', fontSize: 11.5, fontWeight: 700 }, l1),
+    l2 && h('text', { x: cx, y: cy + 12, textAnchor: 'middle', fill: '#92400E', fontSize: 10, fontWeight: 600 }, l2)
+  );
+}
+
+function SvgEdgeLabel({ x, y, text, color = '#0F172A', borderColor = '#CBD5E1', bg = '#FFFFFF' }) {
+  const label = String(text || '');
+  const pw = Math.max(46, Math.round(label.length * 6.4 + 16));
+  const ph = 20;
+  return h(
+    'g',
+    null,
+    h('rect', {
+      x: x - pw / 2,
+      y: y - ph / 2,
+      width: pw,
+      height: ph,
+      rx: 6,
+      fill: bg,
+      stroke: borderColor,
+      strokeWidth: 1.2,
+    }),
+    h(
+      'text',
+      {
+        x,
+        y: y + 3.6,
+        textAnchor: 'middle',
+        fill: color,
+        fontSize: 10,
+        fontWeight: 700,
+      },
+      label
+    )
   );
 }
 
@@ -1746,186 +1827,245 @@ function FlowDiagramSvg({ diagramId }) {
     )
   );
 
+  // d1: Luồng Dữ liệu Tổng thể (4 cột dọc tách rõ, mũi tên thẳng hàng ngang, gap >= 64px)
   if (diagramId === 'd1') {
     return h(
       'svg',
-      { viewBox: '0 0 980 280', className: 'w-full h-auto', fill: 'none' },
+      { viewBox: '0 0 1160 380', className: 'w-full h-auto block', fill: 'none' },
       arrowDefs,
-      // Stage backgrounds
-      h('rect', { x: 10, y: 12, width: 175, height: 254, rx: 14, fill: '#F8FAFC', stroke: '#E2E8F0' }),
-      h('text', { x: 97, y: 32, textAnchor: 'middle', fill: '#64748B', fontSize: 10, fontWeight: 800 }, '1. NGUỒN DỮ LIỆU'),
-      h(SvgBox, { x: 22, y: 46, w: 151, h: 86, title: '6 File CSV Nội bộ', sub: '3.599.958 dòng gốc', fill: '#FFFFFF', stroke: '#0F172A' }),
-      h(SvgBox, { x: 22, y: 150, w: 151, h: 86, title: '4 Bảng Ngoài (10 URL)', sub: 'Thị trường · Ngập · Tết · TX', fill: '#FFFBEB', stroke: '#F59E0B' }),
 
-      h('rect', { x: 205, y: 12, width: 175, height: 254, rx: 14, fill: '#F8FAFC', stroke: '#E2E8F0' }),
-      h('text', { x: 292, y: 32, textAnchor: 'middle', fill: '#64748B', fontSize: 10, fontWeight: 800 }, '2. ETL & QA (27s)'),
-      h(SvgBox, { x: 217, y: 46, w: 151, h: 74, title: 'Làm sạch 10 Bệnh', sub: 'Loại 4k trùng · Sửa 1,2k âm', fill: '#FFFFFF', stroke: '#0F172A' }),
-      h(SvgDiamond, { cx: 292, cy: 178, rx: 66, ry: 34, l1: 'QA 14/14 PASS?', l2: '0 lỗi FK · Khớp 100%' }),
-      h('text', { x: 292, y: 246, textAnchor: 'middle', fill: '#DC2626', fontSize: 9.5, fontWeight: 700 }, 'FAIL → Chặn xuất bản & Cảnh báo DE'),
+      // Column 1: Nguồn dữ liệu (x=14..248)
+      h('rect', { x: 14, y: 14, width: 234, height: 352, rx: 14, fill: '#F8FAFC', stroke: '#E2E8F0', strokeWidth: 1.4 }),
+      h('text', { x: 131, y: 38, textAnchor: 'middle', fill: '#475569', fontSize: 11, fontWeight: 700 }, '1. NGUỒN DỮ LIỆU GỐC'),
+      h(SvgBox, { x: 28, y: 58, w: 206, h: 74, title: '6 File CSV Nội bộ', sub: '3.599.958 dòng · 50 cột', fill: '#FFFFFF', stroke: '#0F172A' }),
+      h(SvgBox, { x: 28, y: 164, w: 206, h: 74, title: '4 File CSV Ngoài', sub: '10 URL · Ngập · Tết · TX', fill: '#FFFBEB', stroke: '#F59E0B' }),
+      h(SvgBox, { x: 28, y: 270, w: 206, h: 74, title: 'Quy ước Mẫu 20%', sub: 'Nhân hệ số ×5 toàn TP.HCM', fill: '#FFFFFF', stroke: '#64748B' }),
 
-      h('rect', { x: 400, y: 12, width: 178, height: 254, rx: 14, fill: '#F8FAFC', stroke: '#E2E8F0' }),
-      h('text', { x: 489, y: 32, textAnchor: 'middle', fill: '#64748B', fontSize: 10, fontWeight: 800 }, '3. PARQUET SẠCH (78,5 MB)'),
-      h(SvgBox, { x: 412, y: 46, w: 154, h: 60, title: 'trips_clean.parquet', sub: '2.051.473 dòng (Q1, Q3, Q4)', fill: '#ECFDF5', stroke: '#10B981' }),
-      h(SvgBox, { x: 412, y: 118, w: 154, h: 60, title: 'zone_hour_panel', sub: '526.320 ô (Q2, Q5, Q7, Q8)', fill: '#ECFDF5', stroke: '#10B981' }),
-      h(SvgBox, { x: 412, y: 190, w: 154, h: 60, title: 'driver_cohort', sub: '8.400 TX · 5.389 mới (Q6)', fill: '#ECFDF5', stroke: '#10B981' }),
+      // Column 2: ETL & Kho Parquet (x=296..538)
+      h('rect', { x: 296, y: 14, width: 242, height: 352, rx: 14, fill: '#F8FAFC', stroke: '#E2E8F0', strokeWidth: 1.4 }),
+      h('text', { x: 417, y: 38, textAnchor: 'middle', fill: '#475569', fontSize: 11, fontWeight: 700 }, '2. ETL, QA & PARQUET (BG3)'),
+      h(SvgBox, { x: 310, y: 58, w: 214, h: 74, title: 'Làm sạch 10 Bệnh (27s)', sub: 'Loại 4k trùng · 0 lỗi FK', fill: '#FFFFFF', stroke: '#0F172A' }),
+      h(SvgBox, { x: 310, y: 164, w: 214, h: 74, title: '3 Tệp Parquet (78,5 MB)', sub: 'trips · zone_hour · cohort', fill: '#ECFDF5', stroke: '#059669', titleColor: '#065F46' }),
+      h(SvgBox, { x: 310, y: 270, w: 214, h: 74, title: 'Kiểm toán QA 14/14', sub: 'Giữ 99,89% · Khớp 100%', fill: '#ECFDF5', stroke: '#059669', titleColor: '#065F46' }),
 
-      h('rect', { x: 598, y: 12, width: 178, height: 254, rx: 14, fill: '#F8FAFC', stroke: '#E2E8F0' }),
-      h('text', { x: 687, y: 32, textAnchor: 'middle', fill: '#64748B', fontSize: 10, fontWeight: 800 }, '4. MÔ HÌNH & CHẨN ĐOÁN'),
-      h(SvgBox, { x: 610, y: 46, w: 154, h: 60, title: 'Dự báo LightGBM L1', sub: 'WAPE 20,67% · Bảng 7 ngày', fill: '#FFFFFF', stroke: '#0F172A' }),
-      h(SvgBox, { x: 610, y: 118, w: 154, h: 60, title: 'Hủy chuyến SHAP/PDP', sub: 'AUC 0,6388 · >8p & >1,5x', fill: '#FFFFFF', stroke: '#0F172A' }),
-      h(SvgBox, { x: 610, y: 190, w: 154, h: 60, title: 'Thống kê Q1–Q8', sub: 'KM · Cox PH · What-If 1,69x', fill: '#FFFFFF', stroke: '#0F172A' }),
+      // Column 3: Mô hình & Chẩn đoán (x=594..836)
+      h('rect', { x: 594, y: 14, width: 242, height: 352, rx: 14, fill: '#F8FAFC', stroke: '#E2E8F0', strokeWidth: 1.4 }),
+      h('text', { x: 715, y: 38, textAnchor: 'middle', fill: '#475569', fontSize: 11, fontWeight: 700 }, '3. MÔ HÌNH & CHẨN ĐOÁN'),
+      h(SvgBox, { x: 608, y: 58, w: 214, h: 74, title: 'Dự báo LightGBM (Q2)', sub: 'WAPE 20,67% · Bảng 7 ngày', fill: '#FFFFFF', stroke: '#0F172A' }),
+      h(SvgBox, { x: 608, y: 164, w: 214, h: 74, title: 'Hủy chuyến SHAP/PDP', sub: 'AUC 0,6388 · >8p & >1,5×', fill: '#FFFFFF', stroke: '#0F172A' }),
+      h(SvgBox, { x: 608, y: 270, w: 214, h: 74, title: 'Chẩn đoán Q1–Q8 (BG5)', sub: 'KM · Cox PH · What-If 1,69×', fill: '#FFFFFF', stroke: '#0F172A' }),
 
-      h('rect', { x: 796, y: 12, width: 174, height: 254, rx: 14, fill: '#0F172A', stroke: '#0F172A' }),
-      h('text', { x: 883, y: 32, textAnchor: 'middle', fill: '#FFC400', fontSize: 10, fontWeight: 800 }, '5. BE MOBILITY STUDIO'),
-      h(SvgBox, { x: 808, y: 56, w: 150, h: 80, title: 'Web Dashboard BG6', sub: '3 Trang · 501 KB · < 0,3s', fill: '#FFC400', stroke: '#FFC400', titleColor: '#0F172A', subColor: '#1E293B' }),
-      h(SvgBox, { x: 808, y: 154, w: 150, h: 80, title: 'AI Agent 4 Tools BG7', sub: '30/30 PASS · 0% bịa số', fill: '#1E293B', stroke: '#FFC400', titleColor: '#FFFFFF', subColor: '#FDE68A' }),
+      // Column 4: Be Mobility Studio (x=892..1146)
+      h('rect', { x: 892, y: 14, width: 254, height: 352, rx: 14, fill: '#0B1120', stroke: '#FFC400', strokeWidth: 1.4 }),
+      h('text', { x: 1019, y: 38, textAnchor: 'middle', fill: '#FFC400', fontSize: 11, fontWeight: 700 }, '4. BE MOBILITY STUDIO'),
+      h(SvgBox, { x: 906, y: 58, w: 226, h: 74, title: 'Web Dashboard BG6', sub: '3 Trang tương tác · < 0,3s', fill: '#FFC400', stroke: '#FFC400', titleColor: '#090D16', subColor: '#1E293B' }),
+      h(SvgBox, { x: 906, y: 164, w: 226, h: 74, title: 'AI Agent 4 Tools BG7', sub: '30/30 PASS · 0% bịa số', fill: '#1E293B', stroke: '#FFC400', titleColor: '#FFFFFF', subColor: '#FDE68A' }),
+      h(SvgBox, { x: 906, y: 270, w: 226, h: 74, title: 'Báo cáo & Slide BG8–10', sub: '5 Đề xuất · ROI 1,37×', fill: '#1E293B', stroke: '#10B981', titleColor: '#FFFFFF', subColor: '#A7F3D0' }),
 
-      // Connectors
-      h('line', { x1: 173, y1: 86, x2: 215, y2: 86, stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-      h('path', { d: 'M173 190 L194 190 L194 98 L215 98', stroke: '#0F172A', strokeWidth: 1.6, markerEnd: 'url(#arrNavy)' }),
-      h('line', { x1: 292, y1: 120, x2: 292, y2: 142, stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-      h('line', { x1: 358, y1: 178, x2: 410, y2: 148, stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
-      h('line', { x1: 566, y1: 76, x2: 608, y2: 76, stroke: '#0F172A', strokeWidth: 1.6, markerEnd: 'url(#arrNavy)' }),
-      h('line', { x1: 566, y1: 148, x2: 608, y2: 148, stroke: '#0F172A', strokeWidth: 1.6, markerEnd: 'url(#arrNavy)' }),
-      h('line', { x1: 566, y1: 220, x2: 608, y2: 220, stroke: '#0F172A', strokeWidth: 1.6, markerEnd: 'url(#arrNavy)' }),
-      h('line', { x1: 764, y1: 96, x2: 806, y2: 96, stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
-      h('line', { x1: 764, y1: 194, x2: 806, y2: 194, stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' })
+      // Horizontal orthogonal arrows (4px standoff from box edges, >= 72px gap!)
+      h('path', { d: 'M238 95 L306 95', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+      h('path', { d: 'M238 201 L306 201', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+      h('path', { d: 'M238 307 L306 307', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+
+      // Internal vertical connectors in Column 2
+      h('path', { d: 'M417 136 L417 160', stroke: '#0F172A', strokeWidth: 1.6, markerEnd: 'url(#arrNavy)' }),
+      h('path', { d: 'M417 242 L417 266', stroke: '#059669', strokeWidth: 1.6, markerEnd: 'url(#arrGreen)' }),
+
+      // Col 2 -> Col 3 (Green PASS flow)
+      h('path', { d: 'M528 95 L604 95', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h('path', { d: 'M528 201 L604 201', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h('path', { d: 'M528 307 L604 307', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h(SvgEdgeLabel, { x: 566, y: 201, text: 'PASS', color: '#059669', borderColor: '#A7F3D0' }),
+
+      // Col 3 -> Col 4 (Green delivery flow)
+      h('path', { d: 'M826 95 L902 95', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h('path', { d: 'M826 201 L902 201', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h('path', { d: 'M826 307 L902 307', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h(SvgEdgeLabel, { x: 864, y: 201, text: 'JSON', color: '#0F172A', borderColor: '#CBD5E1' })
     );
   }
 
+  // d2: Quy trình Điều phối Hằng ngày (Trục chính ngang phía trên, Lỗi & HITL tách rõ hàng dưới)
   if (diagramId === 'd2') {
     return h(
       'svg',
-      { viewBox: '0 0 980 295', className: 'w-full h-auto', fill: 'none' },
+      { viewBox: '0 0 1160 380', className: 'w-full h-auto block', fill: 'none' },
       arrowDefs,
-      // Top main spine
-      h(SvgBox, { x: 14, y: 26, w: 142, h: 62, title: '18h00 T-1 / T-2h', sub: 'Nạp Cầu + Mưa + Sự kiện', fill: '#0F172A', stroke: '#0F172A', titleColor: '#FFC400', subColor: '#E2E8F0' }),
-      h(SvgDiamond, { cx: 242, cy: 57, rx: 64, ry: 34, l1: 'Dữ liệu sạch?', l2: 'Đủ 30 khu · 0 NULL' }),
-      h(SvgBox, { x: 334, y: 26, w: 158, h: 62, title: 'LightGBM + Quy đổi ×5', sub: 'Tính TX cần − TX nền', fill: '#FFFFFF', stroke: '#0F172A' }),
-      h(SvgDiamond, { cx: 582, cy: 57, rx: 68, ry: 34, l1: 'Thiếu xe > 0?', l2: 'hoặc NDR >= 8%' }),
-      h(SvgDiamond, { cx: 746, cy: 57, rx: 70, ry: 34, l1: 'Trong ngưỡng?', l2: '<= 15 TX/ô · Không sốc' }),
-      h(SvgBox, { x: 842, y: 26, w: 126, h: 62, title: 'Tự động gửi Push', sub: 'Thưởng vùng 3–5 km', fill: '#ECFDF5', stroke: '#10B981', titleColor: '#065F46' }),
 
-      // Error branch (Bottom Left)
-      h('rect', { x: 14, y: 132, width: 320, height: 146, rx: 14, fill: '#FEF2F2', stroke: '#FCA5A5', strokeDasharray: '5 4' }),
-      h('text', { x: 28, y: 152, fill: '#B91C1C', fontSize: 10.5, fontWeight: 800 }, 'NHÁNH LỖI DỮ LIỆU (VD: Z01 12/09/2024 NULL mưa)'),
-      h(SvgBox, { x: 26, y: 164, w: 140, h: 52, title: 'Gắn cờ Data Error', sub: 'is_data_degraded = 1', fill: '#FFFFFF', stroke: '#EF4444', titleColor: '#B91C1C' }),
-      h(SvgBox, { x: 180, y: 164, w: 142, h: 52, title: 'Dự phòng Nội suy', sub: 'Trạm gần / TB 4 tuần', fill: '#FFFFFF', stroke: '#EF4444', titleColor: '#B91C1C' }),
-      h('text', { x: 174, y: 244, textAnchor: 'middle', fill: '#991B1B', fontSize: 10, fontWeight: 700 }, 'Bắt buộc chuyển Điều phối kiểm tra Radar trực quan →'),
+      // Main Horizontal Spine (cy = 82)
+      h(SvgBox, { x: 16, y: 46, w: 156, h: 72, title: '18h00 T-1 / T-2h', sub: 'Nạp Cầu · Mưa · Sự kiện', fill: '#0B1120', stroke: '#0B1120', titleColor: '#FFC400', subColor: '#E2E8F0' }),
+      h(SvgDiamond, { cx: 314, cy: 82, rx: 86, ry: 44, l1: 'Dữ liệu sạch?', l2: 'Đủ 30 khu · 0 NULL' }),
+      h(SvgBox, { x: 468, y: 46, w: 174, h: 72, title: 'LightGBM + Quy đổi ×5', sub: 'Tính TX cần − TX nền', fill: '#FFFFFF', stroke: '#0F172A' }),
+      h(SvgDiamond, { cx: 794, cy: 82, rx: 88, ry: 44, l1: 'Trong ngưỡng?', l2: '≤ 15 TX/ô · Không sốc' }),
+      h(SvgBox, { x: 958, y: 46, w: 186, h: 72, title: 'Tự động gửi Push', sub: 'Thưởng vùng 3–5 km', fill: '#ECFDF5', stroke: '#059669', titleColor: '#065F46' }),
 
-      // Human-in-the-loop branch (Bottom Center-Right)
-      h('rect', { x: 364, y: 132, width: 454, height: 146, rx: 14, fill: '#FFFBEB', stroke: '#F59E0B', strokeDasharray: '5 4' }),
-      h('text', { x: 378, y: 152, fill: '#92400E', fontSize: 10.5, fontWeight: 800 }, 'NHÁNH HUMAN-IN-THE-LOOP (VD: EV133 35k khách NDR 37–42%)'),
-      h(SvgBox, { x: 380, y: 166, w: 196, h: 64, title: 'Chuyển Trưởng ca Điều phối', sub: 'Mở Top 5 điểm nóng trên BG6 (< 2p)', fill: '#FFC400', stroke: '#0F172A' }),
-      h(SvgBox, { x: 600, y: 166, w: 204, h: 64, title: 'Phê duyệt Gói đặc biệt', sub: 'Thưởng 25k · Trần mềm Surge 1,5x', fill: '#FFFFFF', stroke: '#D97706' }),
-      h('text', { x: 590, y: 258, textAnchor: 'middle', fill: '#78350F', fontSize: 10, fontWeight: 700 }, 'Hoặc chọn "Chỉ giám sát" nếu sốc ảo → Giữ nguyên cấu hình nền'),
+      // Bottom Left: Error Branch Container
+      h('rect', { x: 16, y: 204, width: 424, height: 160, rx: 14, fill: '#FEF2F2', stroke: '#FCA5A5', strokeWidth: 1.4, strokeDasharray: '6 4' }),
+      h('text', { x: 30, y: 226, fill: '#B91C1C', fontSize: 11, fontWeight: 700 }, 'NHÁNH LỖI DỮ LIỆU (VD: Z01 12/09/2024 NULL mưa)'),
+      h(SvgBox, { x: 30, y: 244, w: 166, h: 70, title: 'Gắn cờ Data Error', sub: 'is_data_degraded = 1', fill: '#FFFFFF', stroke: '#DC2626', titleColor: '#B91C1C' }),
+      h(SvgBox, { x: 254, y: 244, w: 172, h: 70, title: 'Dự phòng Nội suy', sub: 'Trạm gần · TB 4 tuần', fill: '#FFFFFF', stroke: '#DC2626', titleColor: '#B91C1C' }),
+      h('text', { x: 228, y: 344, textAnchor: 'middle', fill: '#991B1B', fontSize: 10.5, fontWeight: 600 }, 'Chuyển Điều phối kiểm tra Radar trực quan trước khi duyệt'),
 
-      // Post-track box
-      h(SvgBox, { x: 842, y: 166, w: 126, h: 64, title: 'Đo lường T+1h', sub: 'FR · ETA <=8p · NDR', fill: '#0F172A', stroke: '#0F172A', titleColor: '#FFC400', subColor: '#E2E8F0' }),
+      // Bottom Center: Human-in-the-loop Container
+      h('rect', { x: 496, y: 204, width: 416, height: 160, rx: 14, fill: '#FFFBEB', stroke: '#F59E0B', strokeWidth: 1.4, strokeDasharray: '6 4' }),
+      h('text', { x: 510, y: 226, fill: '#92400E', fontSize: 11, fontWeight: 700 }, 'NHÁNH HUMAN-IN-THE-LOOP (VD: EV133 35k khách)'),
+      h(SvgBox, { x: 510, y: 244, w: 166, h: 70, title: 'Trưởng ca Điều phối', sub: 'Xem Top 5 BG6 (< 2p)', fill: '#FFC400', stroke: '#0F172A', titleColor: '#090D16', subColor: '#1E293B' }),
+      h(SvgBox, { x: 732, y: 244, w: 166, h: 70, title: 'Duyệt Gói đặc biệt', sub: 'Thưởng 25k · Trần 1,5×', fill: '#FFFFFF', stroke: '#D97706' }),
+      h('text', { x: 704, y: 344, textAnchor: 'middle', fill: '#78350F', fontSize: 10.5, fontWeight: 600 }, 'Hoặc chọn "Chỉ giám sát" nếu sốc ảo → Giữ cấu hình nền'),
 
-      // Connectors
-      h('line', { x1: 156, y1: 57, x2: 176, y2: 57, stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-      h('line', { x1: 306, y1: 57, x2: 332, y2: 57, stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
-      h('text', { x: 318, y: 49, textAnchor: 'middle', fill: '#059669', fontSize: 9, fontWeight: 800 }, 'Đạt'),
-      h('line', { x1: 492, y1: 57, x2: 512, y2: 57, stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-      h('line', { x1: 650, y1: 57, x2: 674, y2: 57, stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-      h('text', { x: 662, y: 49, textAnchor: 'middle', fill: '#0F172A', fontSize: 9, fontWeight: 800 }, 'Có'),
-      h('line', { x1: 816, y1: 57, x2: 840, y2: 57, stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
-      h('text', { x: 828, y: 49, textAnchor: 'middle', fill: '#059669', fontSize: 9, fontWeight: 800 }, 'OK'),
+      // Bottom Right: Post-shift Measurement
+      h(SvgBox, { x: 958, y: 244, w: 186, h: 70, title: 'Đo lường T+1h', sub: 'FR · ETA ≤ 8p · NDR', fill: '#0B1120', stroke: '#0B1120', titleColor: '#FFC400', subColor: '#E2E8F0' }),
 
-      // Error arrow down
-      h('path', { d: 'M242 91 L242 120 L96 120 L96 162', stroke: '#DC2626', strokeWidth: 1.8, markerEnd: 'url(#arrRed)' }),
-      h('text', { x: 215, y: 112, fill: '#DC2626', fontSize: 9.5, fontWeight: 800 }, 'NULL / Lỗi'),
-      h('line', { x1: 166, y1: 190, x2: 178, y2: 190, stroke: '#DC2626', strokeWidth: 1.6, markerEnd: 'url(#arrRed)' }),
-      h('line', { x1: 322, y1: 196, x2: 378, y2: 196, stroke: '#DC2626', strokeWidth: 1.8, markerEnd: 'url(#arrRed)' }),
+      // Top Spine Connectors (4px standoff, gap >= 56px)
+      h('path', { d: 'M176 82 L224 82', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+      h('path', { d: 'M404 82 L464 82', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h(SvgEdgeLabel, { x: 434, y: 82, text: 'Đạt', color: '#059669', borderColor: '#A7F3D0' }),
+      h('path', { d: 'M646 82 L702 82', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+      h('path', { d: 'M886 82 L954 82', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h(SvgEdgeLabel, { x: 920, y: 82, text: 'Đạt', color: '#059669', borderColor: '#A7F3D0' }),
 
-      // Exceed threshold down to HITL
-      h('path', { d: 'M746 91 L746 116 L478 116 L478 164', stroke: '#D97706', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-      h('text', { x: 702, y: 110, fill: '#B45309', fontSize: 9.5, fontWeight: 800 }, 'Vượt > 15 TX'),
-      h('line', { x1: 576, y1: 198, x2: 598, y2: 198, stroke: '#0F172A', strokeWidth: 1.6, markerEnd: 'url(#arrNavy)' }),
-      h('path', { d: 'M804 198 L828 198 L828 74 L840 74', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
-      h('line', { x1: 905, y1: 88, x2: 905, y2: 164, stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' })
+      // Error Branch Orthogonal Flow (Zero crossings)
+      h('path', { d: 'M314 130 L314 166 L113 166 L113 240', stroke: '#DC2626', strokeWidth: 1.8, markerEnd: 'url(#arrRed)' }),
+      h(SvgEdgeLabel, { x: 214, y: 166, text: 'Lỗi / NULL', color: '#DC2626', borderColor: '#FCA5A5' }),
+      h('path', { d: 'M200 279 L250 279', stroke: '#DC2626', strokeWidth: 1.8, markerEnd: 'url(#arrRed)' }),
+      h('path', { d: 'M430 279 L506 279', stroke: '#DC2626', strokeWidth: 1.8, markerEnd: 'url(#arrRed)' }),
+      h(SvgEdgeLabel, { x: 468, y: 279, text: 'Kiểm tra', color: '#DC2626', borderColor: '#FCA5A5' }),
+
+      // HITL Branch Orthogonal Flow (Zero crossings)
+      h('path', { d: 'M794 130 L794 166 L593 166 L593 240', stroke: '#DC2626', strokeWidth: 1.8, markerEnd: 'url(#arrRed)' }),
+      h(SvgEdgeLabel, { x: 694, y: 166, text: 'Vượt > 15 TX', color: '#DC2626', borderColor: '#FCA5A5' }),
+      h('path', { d: 'M680 279 L728 279', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+      h('path', { d: 'M902 279 L954 279', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h(SvgEdgeLabel, { x: 928, y: 279, text: 'Duyệt', color: '#059669', borderColor: '#A7F3D0' }),
+
+      // Auto Push -> Post-shift Measurement
+      h('path', { d: 'M1051 122 L1051 240', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+      h(SvgEdgeLabel, { x: 1051, y: 178, text: 'Sau ca', color: '#0F172A', borderColor: '#CBD5E1' })
     );
   }
 
+  // d3: Kiến trúc AI Agent Chống bịa số (Nhánh Từ chối tách hẳn phía trên, Tool & Trả lời thẳng hàng giữa/dưới)
   if (diagramId === 'd3') {
+    const toolRows = [
+      '1. query_metrics (KPI)',
+      '2. compare_segments',
+      '3. get_forecast_dispatch',
+      '4. explain_cancellation',
+    ];
     return h(
       'svg',
-      { viewBox: '0 0 980 285', className: 'w-full h-auto', fill: 'none' },
+      { viewBox: '0 0 1160 380', className: 'w-full h-auto block', fill: 'none' },
       arrowDefs,
-      h(SvgBox, { x: 14, y: 102, w: 132, h: 66, title: 'Câu hỏi Tiếng Việt', sub: 'Người dùng Ops / GĐ', fill: '#0F172A', stroke: '#0F172A', titleColor: '#FFC400', subColor: '#E2E8F0' }),
-      h(SvgDiamond, { cx: 240, cy: 135, rx: 72, ry: 40, l1: 'Guardrail Phạm vi?', l2: 'PII · Hà Nội · 2026' }),
 
-      // Refuse Branch Top
-      h(SvgBox, { x: 356, y: 14, w: 280, h: 58, title: 'NHÁNH TỪ CHỐI CHUẨN (REFUSED)', sub: 'Chặn 5/5 câu bẫy bảo mật · 0 số liệu bịa đặt', fill: '#FEF2F2', stroke: '#EF4444', titleColor: '#B91C1C', subColor: '#991B1B' }),
+      // Left Entry & Guardrail Diamond
+      h(SvgBox, { x: 14, y: 176, w: 148, h: 72, title: 'Câu hỏi Tiếng Việt', sub: 'Người dùng Ops / GĐ', fill: '#0B1120', stroke: '#0B1120', titleColor: '#FFC400', subColor: '#E2E8F0' }),
+      h(SvgDiamond, { cx: 298, cy: 212, rx: 86, ry: 44, l1: 'Guardrail Phạm vi?', l2: 'PII · Hà Nội · 2026' }),
 
-      // 4 Tools Middle-Bottom
-      h('rect', { x: 356, y: 92, width: 224, height: 180, rx: 14, fill: '#F8FAFC', stroke: '#CBD5E1' }),
-      h('text', { x: 468, y: 110, textAnchor: 'middle', fill: '#0F172A', fontSize: 10, fontWeight: 800 }, '4 PYTHON TOOLS (ĐỌC PARQUET)'),
-      h(SvgBox, { x: 368, y: 118, w: 200, h: 32, title: '1. query_metrics (KPI)', fill: '#FFFFFF', stroke: '#0F172A' }),
-      h(SvgBox, { x: 368, y: 156, w: 200, h: 32, title: '2. compare_segments (So sánh)', fill: '#FFFFFF', stroke: '#0F172A' }),
-      h(SvgBox, { x: 368, y: 194, w: 200, h: 32, title: '3. get_forecast_and_dispatch', fill: '#FFFFFF', stroke: '#0F172A' }),
-      h(SvgBox, { x: 368, y: 232, w: 200, h: 32, title: '4. explain_high_cancellation', fill: '#FFFFFF', stroke: '#0F172A' }),
+      // Top Isolated Refuse Branch (y=18..88)
+      h(SvgBox, { x: 454, y: 18, w: 356, h: 70, title: 'NHÁNH TỪ CHỐI CHUẨN (REFUSED)', sub: 'Chặn 5/5 câu bẫy bảo mật · 0 số liệu bịa đặt', fill: '#FEF2F2', stroke: '#DC2626', titleColor: '#B91C1C', subColor: '#991B1B' }),
 
-      // Non-empty check & Grounded Output
-      h(SvgDiamond, { cx: 668, cy: 180, rx: 62, ry: 36, l1: 'JSON có dữ liệu?', l2: 'record_count > 0' }),
-      h(SvgBox, { x: 604, y: 234, w: 128, h: 38, title: 'Báo Không đủ dữ liệu', fill: '#FFFBEB', stroke: '#F59E0B', titleColor: '#92400E' }),
+      // Middle-Lower 4 Python Tools Container (x=454..668, y=118..362)
+      h('rect', { x: 454, y: 118, width: 214, height: 244, rx: 14, fill: '#F8FAFC', stroke: '#CBD5E1', strokeWidth: 1.5 }),
+      h('text', { x: 561, y: 142, textAnchor: 'middle', fill: '#0F172A', fontSize: 10.5, fontWeight: 700 }, '4 PYTHON TOOLS (PARQUET)'),
+      toolRows.map((lbl, idx) =>
+        h(
+          'g',
+          { key: lbl },
+          h('rect', { x: 468, y: 156 + idx * 50, width: 186, height: 40, rx: 10, fill: '#FFFFFF', stroke: '#0F172A', strokeWidth: 1.4 }),
+          h('text', { x: 561, y: 180 + idx * 50, textAnchor: 'middle', fill: '#0F172A', fontSize: 11, fontWeight: 700 }, lbl)
+        )
+      ),
 
-      h(SvgBox, { x: 760, y: 96, w: 204, h: 66, title: 'Gemini 2.5 Flash + Fallback', sub: 'Chỉ trích số từ JSON Tool (0% bịa)', fill: '#FFC400', stroke: '#0F172A' }),
-      h(SvgBox, { x: 760, y: 184, w: 204, h: 68, title: 'Trả lời + Thẻ Bằng chứng', sub: 'Nguồn bảng · Phạm vi · 195 ms', fill: '#ECFDF5', stroke: '#10B981', titleColor: '#065F46' }),
+      // Non-empty JSON Diamond + Empty Fallback
+      h(SvgDiamond, { cx: 808, cy: 212, rx: 84, ry: 44, l1: 'JSON có dữ liệu?', l2: 'record_count > 0' }),
+      h(SvgBox, { x: 716, y: 298, w: 184, h: 64, title: 'Báo Không đủ dữ liệu', sub: 'Không tự suy diễn số', fill: '#FFFBEB', stroke: '#D97706', titleColor: '#92400E' }),
 
-      // Arrows
-      h('line', { x1: 146, y1: 135, x2: 166, y2: 135, stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-      h('path', { d: 'M240 95 L240 43 L354 43', stroke: '#DC2626', strokeWidth: 1.8, markerEnd: 'url(#arrRed)' }),
-      h('text', { x: 294, y: 36, textAnchor: 'middle', fill: '#DC2626', fontSize: 9.5, fontWeight: 800 }, 'Ngoài phạm vi'),
-      h('path', { d: 'M312 135 L334 135 L334 180 L354 180', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
-      h('text', { x: 334, y: 126, textAnchor: 'middle', fill: '#059669', fontSize: 9, fontWeight: 800 }, 'Hợp lệ'),
-      h('line', { x1: 580, y1: 180, x2: 604, y2: 180, stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-      h('line', { x1: 668, y1: 216, x2: 668, y2: 232, stroke: '#D97706', strokeWidth: 1.6, markerEnd: 'url(#arrNavy)' }),
-      h('path', { d: 'M730 180 L746 180 L746 128 L758 128', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
-      h('line', { x1: 862, y1: 162, x2: 862, y2: 182, stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' })
+      // Right Output Column (Gemini + Grounded Evidence Reply)
+      h(SvgBox, { x: 958, y: 118, w: 188, h: 72, title: 'Gemini 2.5 Flash', sub: 'Chỉ trích số từ JSON Tool', fill: '#FFC400', stroke: '#0F172A', titleColor: '#090D16', subColor: '#1E293B' }),
+      h(SvgBox, { x: 958, y: 248, w: 188, h: 74, title: 'Trả lời + Bằng chứng', sub: 'Nguồn bảng · 195 ms', fill: '#ECFDF5', stroke: '#059669', titleColor: '#065F46' }),
+
+      // Orthogonal Connectors (4px standoff, gap >= 50px)
+      h('path', { d: 'M166 212 L208 212', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+
+      // Refuse Branch Top Arrow
+      h('path', { d: 'M298 164 L298 53 L450 53', stroke: '#DC2626', strokeWidth: 1.8, markerEnd: 'url(#arrRed)' }),
+      h(SvgEdgeLabel, { x: 374, y: 53, text: 'Refuse', color: '#DC2626', borderColor: '#FCA5A5' }),
+
+      // Valid Branch -> 4 Tools
+      h('path', { d: 'M388 212 L450 212', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h(SvgEdgeLabel, { x: 419, y: 212, text: 'Pass', color: '#059669', borderColor: '#A7F3D0' }),
+
+      // 4 Tools -> JSON Check
+      h('path', { d: 'M672 212 L720 212', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+
+      // Empty Fallback Down Arrow
+      h('path', { d: 'M808 260 L808 294', stroke: '#DC2626', strokeWidth: 1.8, markerEnd: 'url(#arrRed)' }),
+      h(SvgEdgeLabel, { x: 808, y: 277, text: 'Không', color: '#DC2626', borderColor: '#FCA5A5' }),
+
+      // Valid JSON -> Gemini -> Reply
+      h('path', { d: 'M896 212 L926 212 L926 154 L954 154', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h(SvgEdgeLabel, { x: 926, y: 184, text: 'Có', color: '#059669', borderColor: '#A7F3D0' }),
+      h('path', { d: 'M1052 194 L1052 244', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+      h(SvgEdgeLabel, { x: 1052, y: 219, text: '0% bịa', color: '#059669', borderColor: '#A7F3D0' })
     );
   }
 
-  // d4: Swimlane 4 lanes
+  // d4: Swimlane 4 làn ứng phó Mưa / Sự kiện (viewBox 1160 x 420, mỗi làn cao 94px >= 92px)
   const lanes = [
-    ['LÀN 1 · CẢNH BÁO', '#F8FAFC', '#0F172A'],
-    ['LÀN 2 · ĐIỀU PHỐI', '#FFFBEB', '#92400E'],
-    ['LÀN 3 · TÀI XẾ BE', '#EFF6FF', '#1D4ED8'],
-    ['LÀN 4 · KHÁCH HÀNG', '#ECFDF5', '#047857'],
+    ['LÀN 1 · CẢNH BÁO', 'Hệ thống Thời tiết & Sự kiện', '#F8FAFC', '#0F172A'],
+    ['LÀN 2 · ĐIỀU PHỐI', 'Đội Điều phối Be TP.HCM', '#FFFBEB', '#92400E'],
+    ['LÀN 3 · TÀI XẾ BE', 'Đối tác Tài xế trực tuyến', '#EFF6FF', '#1D4ED8'],
+    ['LÀN 4 · KHÁCH HÀNG', 'Người đặt xe tại điểm nóng', '#ECFDF5', '#047857'],
   ];
   return h(
     'svg',
-    { viewBox: '0 0 980 300', className: 'w-full h-auto', fill: 'none' },
+    { viewBox: '0 0 1160 420', className: 'w-full h-auto block', fill: 'none' },
     arrowDefs,
-    lanes.map(([lbl, bg, tc], i) =>
-      h(
+    lanes.map(([lbl, desc, bg, tc], i) => {
+      const ly = 10 + i * 102;
+      return h(
         'g',
         { key: lbl },
-        h('rect', { x: 10, y: 10 + i * 71, width: 960, height: 64, rx: 10, fill: bg, stroke: '#E2E8F0' }),
-        h('rect', { x: 10, y: 10 + i * 71, width: 142, height: 64, rx: 10, fill: '#FFFFFF', stroke: '#CBD5E1' }),
-        h('text', { x: 81, y: 46 + i * 71, textAnchor: 'middle', fill: tc, fontSize: 10, fontWeight: 800 }, lbl)
-      )
-    ),
-    // Lane 1 boxes
-    h(SvgBox, { x: 168, y: 18, w: 200, h: 48, title: 'T-2h: Radar Mưa / Sự kiện', sub: '5 rốn ngập & 6 điểm sự kiện', fill: '#0F172A', stroke: '#0F172A', titleColor: '#FFC400', subColor: '#E2E8F0' }),
-    h(SvgBox, { x: 760, y: 18, w: 196, h: 48, title: 'T+1h: Tổng hợp FR & NDR', sub: 'Cập nhật Dashboard BG6', fill: '#0F172A', stroke: '#0F172A', titleColor: '#FFC400', subColor: '#E2E8F0' }),
-    // Lane 2 boxes
-    h(SvgBox, { x: 266, y: 89, w: 210, h: 48, title: 'Xem Top 5 BG6 (< 2 phút)', sub: 'Duyệt thưởng vùng + Trần 1,5x', fill: '#FFC400', stroke: '#0F172A' }),
-    h(SvgBox, { x: 760, y: 89, w: 196, h: 48, title: 'Khép vòng & Hiệu chỉnh', sub: 'Đo Switchback / DiD sau ca', fill: '#FFFFFF', stroke: '#D97706' }),
-    // Lane 3 boxes
-    h(SvgBox, { x: 406, y: 160, w: 190, h: 48, title: 'Nhận Push + Bản đồ thưởng', sub: 'Di chuyển vào vùng thiếu xe', fill: '#FFFFFF', stroke: '#2563EB' }),
-    h(SvgBox, { x: 632, y: 160, w: 180, h: 48, title: 'Đón khách & Nhận thưởng', sub: 'Tự động cộng ví khi hoàn thành', fill: '#FFFFFF', stroke: '#2563EB' }),
-    // Lane 4 boxes
-    h(SvgBox, { x: 486, y: 231, w: 214, h: 48, title: 'Đặt xe: ETA <= 8p · Giá <= 1,5x', sub: 'Giữ cuốc & hoàn thành an toàn', fill: '#FFFFFF', stroke: '#10B981', titleColor: '#065F46' }),
+        h('rect', { x: 10, y: ly, width: 1140, height: 94, rx: 12, fill: bg, stroke: '#E2E8F0', strokeWidth: 1.4 }),
+        h('rect', { x: 10, y: ly, width: 164, height: 94, rx: 12, fill: '#FFFFFF', stroke: '#CBD5E1', strokeWidth: 1.4 }),
+        h('text', { x: 92, y: ly + 42, textAnchor: 'middle', fill: tc, fontSize: 11, fontWeight: 700 }, lbl),
+        h('text', { x: 92, y: ly + 59, textAnchor: 'middle', fill: '#64748B', fontSize: 9.5, fontWeight: 500 }, desc)
+      );
+    }),
 
-    // Swimlane flow arrows
-    h('path', { d: 'M268 66 L268 78 L371 78 L371 87', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-    h('path', { d: 'M430 137 L430 148 L500 148 L500 158', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-    h('path', { d: 'M535 208 L535 229', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
-    h('path', { d: 'M655 231 L655 210', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
-    h('path', { d: 'M812 184 L858 184 L858 68', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
-    h('line', { x1: 858, y1: 66, x2: 858, y2: 87, stroke: '#0F172A', strokeWidth: 1.6, markerEnd: 'url(#arrNavy)' })
+    // Lane 1 boxes (ly=10, h=94 -> box y=24, h=66, bottom=90)
+    h(SvgBox, { x: 194, y: 24, w: 226, h: 66, title: 'T-2h: Radar Mưa / Sự kiện', sub: '5 rốn ngập & 6 điểm sự kiện', fill: '#0B1120', stroke: '#0B1120', titleColor: '#FFC400', subColor: '#E2E8F0' }),
+    h(SvgBox, { x: 914, y: 24, w: 222, h: 66, title: 'T+1h: Tổng hợp FR & NDR', sub: 'Cập nhật Dashboard BG6', fill: '#0B1120', stroke: '#0B1120', titleColor: '#FFC400', subColor: '#E2E8F0' }),
+
+    // Lane 2 boxes (ly=112, h=94 -> box y=126, h=66, bottom=192)
+    h(SvgBox, { x: 274, y: 126, w: 226, h: 66, title: 'Xem Top 5 BG6 (< 2 phút)', sub: 'Duyệt thưởng vùng · Trần 1,5×', fill: '#FFC400', stroke: '#0F172A', titleColor: '#090D16', subColor: '#1E293B' }),
+    h(SvgBox, { x: 914, y: 126, w: 222, h: 66, title: 'Khép vòng & Hiệu chỉnh', sub: 'Đo Switchback / DiD sau ca', fill: '#FFFFFF', stroke: '#D97706' }),
+
+    // Lane 3 boxes (ly=214, h=94 -> box y=228, h=66, bottom=294)
+    h(SvgBox, { x: 400, y: 228, w: 204, h: 66, title: 'Nhận Push + Bản đồ thưởng', sub: 'Di chuyển vào vùng thiếu xe', fill: '#FFFFFF', stroke: '#2563EB' }),
+    h(SvgBox, { x: 656, y: 228, w: 196, h: 66, title: 'Đón khách & Nhận thưởng', sub: 'Tự động cộng ví khi xong', fill: '#FFFFFF', stroke: '#2563EB' }),
+
+    // Lane 4 box (ly=316, h=94 -> box y=330, h=66, bottom=396)
+    h(SvgBox, { x: 486, y: 330, w: 294, h: 66, title: 'Đặt xe: ETA ≤ 8p · Giá ≤ 1,5×', sub: 'Giữ cuốc & hoàn thành an toàn', fill: '#FFFFFF', stroke: '#059669', titleColor: '#065F46' }),
+
+    // Orthogonal Cross-Lane Connectors (4px standoff + SvgEdgeLabel pills)
+    h('path', { d: 'M307 94 L307 108 L387 108 L387 122', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+    h(SvgEdgeLabel, { x: 347, y: 108, text: 'Cảnh báo', color: '#0F172A', borderColor: '#CBD5E1' }),
+
+    h('path', { d: 'M430 196 L430 210 L502 210 L502 224', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+    h(SvgEdgeLabel, { x: 466, y: 210, text: 'Đẩy Push', color: '#0F172A', borderColor: '#CBD5E1' }),
+
+    h('path', { d: 'M545 298 L545 326', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+    h(SvgEdgeLabel, { x: 545, y: 312, text: 'Đủ xe', color: '#0F172A', borderColor: '#CBD5E1' }),
+
+    h('path', { d: 'M722 326 L722 298', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+    h(SvgEdgeLabel, { x: 722, y: 312, text: 'Đặt & Đi', color: '#059669', borderColor: '#A7F3D0' }),
+
+    h('path', { d: 'M856 261 L884 261 L884 57 L910 57', stroke: '#059669', strokeWidth: 1.8, markerEnd: 'url(#arrGreen)' }),
+    h(SvgEdgeLabel, { x: 884, y: 159, text: 'Hoàn thành', color: '#059669', borderColor: '#A7F3D0' }),
+
+    h('path', { d: 'M1025 94 L1025 122', stroke: '#0F172A', strokeWidth: 1.8, markerEnd: 'url(#arrNavy)' }),
+    h(SvgEdgeLabel, { x: 1025, y: 108, text: 'KPI T+1h', color: '#0F172A', borderColor: '#CBD5E1' })
   );
 }
 
@@ -2188,7 +2328,7 @@ export function SectionH({ catalog }) {
                 key: id,
                 type: 'button',
                 onClick: () => setActiveDiagram(id),
-                className: `px-3 py-1.5 rounded-lg whitespace-nowrap transition-all ${activeDiagram === id ? 'bg-[#0F172A] text-[#FFC400] shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`,
+                className: `px-3 py-1.5 rounded-lg whitespace-nowrap transition-all ${activeDiagram === id ? 'glossy-black bg-[#0B1120] text-[#FFC400] shadow-xs' : 'text-slate-600 hover:text-[#0F172A]'}`,
               },
               lbl
             )
@@ -2197,8 +2337,8 @@ export function SectionH({ catalog }) {
       ),
       h(
         'div',
-        { className: 'overflow-x-auto bg-[#F8FAFC] rounded-2xl p-3 border border-slate-200/80' },
-        h('div', { className: 'min-w-[820px]' }, h(FlowDiagramSvg, { diagramId: activeDiagram }))
+        { className: 'overflow-x-auto bg-[#F8FAFC] rounded-2xl p-4 border border-slate-200/80' },
+        h('div', { style: { minWidth: '920px' } }, h(FlowDiagramSvg, { diagramId: activeDiagram }))
       ),
       // 2 Real-Data Simulations (BG8)
       h(

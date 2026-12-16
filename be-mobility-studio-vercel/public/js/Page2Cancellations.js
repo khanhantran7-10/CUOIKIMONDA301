@@ -207,9 +207,9 @@ export function Page2Cancellations({ overview, cancelData, filters, filteredKpi,
           data: pts.map((p) => p.mean_cancel_prob_pct),
           smooth: 0.12,
           symbolSize: 7,
-          lineStyle: { width: 3, color: COLORS.orange },
-          itemStyle: { color: COLORS.orange },
-          areaStyle: { color: 'rgba(249, 115, 22, 0.12)' },
+          lineStyle: { width: 3, color: '#FFC400' },
+          itemStyle: { color: '#FFC400' },
+          areaStyle: { color: 'rgba(255, 196, 0, 0.14)' },
           markLine: {
             symbol: 'none',
             lineStyle: { color: COLORS.red, type: 'dashed', width: 2.2 },
@@ -386,7 +386,7 @@ export function Page2Cancellations({ overview, cancelData, filters, filteredKpi,
     // Row 3: Dual Breakpoints (Wait Time & Surge) + Independent Verification Table
     h(
       'section',
-      { className: 'bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4' },
+      { className: 'be-card rounded-2xl p-5 space-y-4' },
       h(
         'div',
         { className: 'flex flex-col md:flex-row md:items-center justify-between gap-2' },
@@ -399,8 +399,8 @@ export function Page2Cancellations({ overview, cancelData, filters, filteredKpi,
         h(
           'div',
           { className: 'flex flex-wrap items-center gap-2 text-xs font-bold' },
-          h('span', { className: 'px-3 py-1 rounded-full bg-[#0F172A] text-[#FFC400] whitespace-nowrap', title: 'Mức độ ảnh hưởng TreeSHAP = 65,44%' }, 'Ảnh hưởng Chờ đón: 65,4%'),
-          h('span', { className: 'px-3 py-1 rounded-full bg-orange-100 text-orange-800 whitespace-nowrap', title: 'Mức độ ảnh hưởng TreeSHAP = 19,52%' }, 'Ảnh hưởng Giá cao điểm: 19,5%')
+          h('span', { className: 'px-3 py-1 rounded-full glossy-black bg-[#0B1120] text-[#FFC400] whitespace-nowrap', title: 'Mức độ ảnh hưởng TreeSHAP = 65,44%' }, 'Ảnh hưởng Chờ đón: 65,4%'),
+          h('span', { className: 'px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 whitespace-nowrap', title: 'Mức độ ảnh hưởng TreeSHAP = 19,52%' }, 'Ảnh hưởng Giá cao điểm: 19,5%')
         )
       ),
       h(

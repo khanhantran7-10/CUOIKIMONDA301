@@ -60,7 +60,7 @@ export function LoginGate({ onLogin }) {
 
   return h(
     'div',
-    { className: 'min-h-screen bg-[#0F172A] flex items-center justify-center p-4 relative overflow-hidden' },
+    { className: 'min-h-screen bg-[#090D16] flex items-center justify-center p-4 relative overflow-hidden' },
     // Subtle decorative radial glows
     h('div', { className: 'pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#FFC400]/15 blur-3xl' }),
     h('div', { className: 'pointer-events-none absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-blue-500/15 blur-3xl' }),
@@ -69,10 +69,10 @@ export function LoginGate({ onLogin }) {
       'div',
       { className: 'relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-800' },
 
-      // Left Brand Panel (Navy + Be Yellow)
+      // Left Brand Panel (Obsidian + Be Gold)
       h(
         'div',
-        { className: 'lg:col-span-5 bg-gradient-to-br from-[#0F172A] via-[#131F3A] to-[#1E293B] text-white p-8 flex flex-col justify-between gap-6' },
+        { className: 'lg:col-span-5 bg-gradient-to-br from-[#0B1120] via-[#111827] to-[#1E293B] text-white p-8 flex flex-col justify-between gap-6 border-r border-white/10' },
         h(
           'div',
           { className: 'space-y-5' },

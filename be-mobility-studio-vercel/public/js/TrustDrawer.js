@@ -4,7 +4,7 @@ export function TrustFooterBanner({ trust, onOpenDrawer }) {
   if (!trust) return null;
   return h(
     'footer',
-    { className: 'mt-8 bg-[#0F172A] text-slate-200 rounded-2xl p-5 shadow-sm border border-slate-800' },
+    { className: 'mt-8 bg-gradient-to-r from-[#0B1120] via-[#111827] to-[#131B2E] text-slate-200 rounded-2xl p-5 shadow-md border border-[#FFC400]/25' },
     h(
       'div',
       { className: 'flex flex-col lg:flex-row lg:items-center justify-between gap-4' },
@@ -81,7 +81,7 @@ export function TrustDrawer({ open, onClose, trust }) {
       { className: 'relative z-10 w-full max-w-lg bg-white h-full shadow-2xl flex flex-col overflow-hidden' },
       h(
         'div',
-        { className: 'bg-[#0F172A] text-white px-6 py-5 flex items-center justify-between' },
+        { className: 'obsidian-header text-white px-6 py-5 flex items-center justify-between' },
         h(
           'div',
           { className: 'flex items-center gap-2.5' },
@@ -101,11 +101,11 @@ export function TrustDrawer({ open, onClose, trust }) {
       ),
       h(
         'div',
-        { className: 'flex-1 overflow-y-auto p-6 space-y-4 bg-[#F8FAFC]' },
+        { className: 'flex-1 overflow-y-auto p-6 space-y-4 bg-[#F1F5F9]' },
         cards.map((c, idx) =>
           h(
             'div',
-            { key: idx, className: 'bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2' },
+            { key: idx, className: 'be-card rounded-2xl p-4 border-t-2 border-t-[#FFC400] space-y-2' },
             h(
               'div',
               { className: 'flex items-center justify-between gap-2' },

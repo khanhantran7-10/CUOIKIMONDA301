@@ -438,11 +438,19 @@ export function KpiCard({ title, titleHint, value, sub, badge, badgeHint, badgeT
     navy: 'bg-[#0F172A] text-[#FFC400]',
   }[badgeTone] || 'bg-slate-100 text-slate-700';
 
+  const topBorderCls = {
+    slate: 'border-t-[#0F172A]',
+    green: 'border-t-[#10B981]',
+    red: 'border-t-[#EF4444]',
+    amber: 'border-t-[#FFC400]',
+    navy: 'border-t-[#0F172A]',
+  }[badgeTone] || 'border-t-[#0F172A]';
+
   return h(
     'div',
     {
-      className: `bg-white rounded-2xl p-5 shadow-sm border transition-all hover:shadow-md ${
-        accentBorder ? 'border-[#FFC400] ring-1 ring-[#FFC400]/40' : 'border-slate-200/80'
+      className: `be-card rounded-2xl p-5 border-t-2 ${topBorderCls} transition-all duration-200 hover:-translate-y-0.5 ${
+        accentBorder ? 'ring-1 ring-[#FFC400]/50' : ''
       }`,
     },
     h(

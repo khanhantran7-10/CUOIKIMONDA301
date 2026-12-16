@@ -122,7 +122,7 @@ export function DataSwitcherModal({ open, onClose, baseData, activeSourceMode, a
           { className: 'w-full text-[11px] text-left border-collapse' },
           h(
             'thead',
-            { className: 'bg-slate-100 text-slate-600' },
+            { className: 'bg-[#0F172A] text-white' },
             h('tr', null, cols.map((c) => h('th', { key: c, className: 'py-1.5 px-2.5 font-bold whitespace-nowrap' }, c)))
           ),
           h(
@@ -152,7 +152,7 @@ export function DataSwitcherModal({ open, onClose, baseData, activeSourceMode, a
       // Header
       h(
         'div',
-        { className: 'bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between' },
+        { className: 'obsidian-header text-white px-6 py-4 flex items-center justify-between' },
         h(
           'div',
           { className: 'flex items-center gap-3' },
