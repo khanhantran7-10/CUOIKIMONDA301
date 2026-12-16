@@ -82,29 +82,85 @@ function BeCoPilotIllustration() {
   );
 }
 
+const DEFAULT_TEAM_MEMBERS = [
+  {
+    stt: 1,
+    name: 'Trần Đức Minh',
+    is_leader: true,
+    mssv: '—',
+    role: 'Quản lý dự án & Chiến lược kinh doanh số',
+    scope: 'BG1, BG8, BG9, BG10',
+    share_pct: 20,
+    status: 'Đã xác nhận (M1–M3)',
+  },
+  {
+    stt: 2,
+    name: 'Đào Quỳnh Trang',
+    is_leader: false,
+    mssv: '—',
+    role: 'Kỹ sư Dữ liệu (Data Engineering & QA)',
+    scope: 'BG2, BG3, dữ liệu ngoài',
+    share_pct: 20,
+    status: 'Đã xác nhận (M1–M3)',
+  },
+  {
+    stt: 3,
+    name: 'Trần Khánh An',
+    is_leader: false,
+    mssv: '—',
+    role: 'Chuyên gia Mô hình hóa & AI Agent',
+    scope: 'BG4, BG7, BG5 (Q2, Q4, Q6)',
+    share_pct: 20,
+    status: 'Đã xác nhận (M1–M3)',
+  },
+  {
+    stt: 4,
+    name: 'Đặng Thị Linh Nhi',
+    is_leader: false,
+    mssv: '—',
+    role: 'Chuyên gia Phân tích Chẩn đoán & BI',
+    scope: 'BG5 (Q1, Q3, Q5, Q7, Q8) & Dashboard BG6',
+    share_pct: 20,
+    status: 'Đã xác nhận (M1–M3)',
+  },
+  {
+    stt: 5,
+    name: 'Nguyễn Bảo Ngọc',
+    is_leader: false,
+    mssv: '—',
+    role: 'Thiết kế Trực quan hóa, Sơ đồ quy trình & Thuyết trình',
+    scope: 'BG6, BG8, BG9 Slide & kiểm định nội dung',
+    share_pct: 20,
+    status: 'Đã xác nhận (M1–M3)',
+  },
+];
+
 export function StudioHome({ catalog, filteredKpi, onNavigate, onOpenAiQuick }) {
   const rawFiles = catalog?.raw_files || [];
   const totalRaw = catalog?.total_raw_rows || 3599958;
+  const totalRawCols = catalog?.total_raw_cols || rawFiles.reduce((acc, f) => acc + Number(f.cols || 0), 0) || 50;
+  const teamMembers = catalog?.team_members && catalog.team_members.length ? catalog.team_members : DEFAULT_TEAM_MEMBERS;
+  const totalSharePct = teamMembers.reduce((acc, m) => acc + Number(m.share_pct || 0), 0);
 
   return h(
     'div',
-    { className: 'space-y-7' },
+    { className: 'space-y-5' },
 
-    // HERO BANNER (Soft Cream/Amber Gradient matching Be Group brand)
+    // HERO BANNER (Compact Above-the-Fold Cream/Amber Gradient matching Be Group brand)
     h(
       'section',
       {
         className:
-          'rounded-3xl bg-gradient-to-br from-amber-50 via-yellow-50/60 to-white border border-amber-200/80 p-6 sm:p-9 shadow-sm relative overflow-hidden',
+          'rounded-3xl bg-gradient-to-br from-amber-50 via-yellow-50/60 to-white border border-amber-200/80 p-5 sm:p-7 shadow-sm relative overflow-hidden',
       },
       h(
         'div',
-        { className: 'grid grid-cols-1 lg:grid-cols-12 gap-8 items-center' },
+        { className: 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-center' },
 
         // Left Copy & 3 CTAs
         h(
           'div',
-          { className: 'lg:col-span-7 space-y-5' },
+          { className: 'lg:col-span-7 space-y-4' },
           h(
             'div',
             { className: 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-amber-300/80 text-[11px] font-extrabold uppercase tracking-wider text-[#0F172A] shadow-xs' },
@@ -185,6 +241,88 @@ export function StudioHome({ catalog, filteredKpi, onNavigate, onOpenAiQuick }) 
       )
     ),
 
+    // SECTION 1B: OFFICIAL 5-MEMBER TEAM ROSTER (Prominently placed right under Hero Banner)
+    h(
+      'section',
+      { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4' },
+      h(
+        'div',
+        { className: 'flex flex-wrap items-center justify-between gap-2' },
+        h(
+          'div',
+          null,
+          h('h2', { className: 'text-base sm:text-lg font-extrabold text-[#0F172A]' }, 'Nhóm Thực hiện Dự án DA301 – Đề 05 (BE-MOB-DA-05)'),
+          h('p', { className: 'text-xs text-slate-500 mt-0.5' }, 'Danh sách 5 thành viên chính thức phân công đồng bộ toàn bộ hồ sơ BG1 – BG10 (Tổng tỷ lệ đóng góp = 100%).')
+        ),
+        h(
+          'div',
+          { className: 'flex items-center gap-2' },
+          h(
+            'span',
+            { className: 'px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold tabular-nums whitespace-nowrap' },
+            `${teamMembers.length} thành viên · Tổng ${totalSharePct}%`
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              onClick: () => onNavigate('secH'),
+              className: 'px-3 py-1 rounded-full bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-[#0F172A] border border-slate-200 text-xs font-semibold whitespace-nowrap transition-colors',
+            },
+            'Xem BG10 →'
+          )
+        )
+      ),
+      h(
+        'div',
+        { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3' },
+        teamMembers.map((m) =>
+          h(
+            'div',
+            {
+              key: m.name,
+              className: `rounded-2xl p-3.5 border transition-all flex flex-col justify-between gap-2.5 ${
+                m.is_leader
+                  ? 'bg-amber-50/70 border-[#FFC400] ring-1 ring-[#FFC400]/40 shadow-xs'
+                  : 'bg-slate-50/70 border-slate-200 hover:border-slate-300'
+              }`,
+            },
+            h(
+              'div',
+              { className: 'space-y-1.5' },
+              h(
+                'div',
+                { className: 'flex items-center justify-between gap-1.5' },
+                m.is_leader
+                  ? h(
+                      'span',
+                      { className: 'px-2 py-0.5 rounded-full bg-[#0F172A] text-[#FFC400] text-[10.5px] font-bold whitespace-nowrap' },
+                      '★ Nhóm trưởng'
+                    )
+                  : h(
+                      'span',
+                      { className: 'px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200 text-[10.5px] font-semibold tabular-nums whitespace-nowrap' },
+                      `Thành viên #${m.stt}`
+                    ),
+                h(
+                  'span',
+                  { className: 'px-2 py-0.5 rounded-full bg-white text-[#0F172A] border border-slate-200 text-[10.5px] font-semibold tabular-nums whitespace-nowrap' },
+                  `${m.share_pct}%`
+                )
+              ),
+              h('div', { className: 'text-sm font-semibold text-[#0F172A] leading-snug' }, m.name),
+              h('div', { className: 'text-xs font-normal text-slate-600 leading-relaxed' }, m.role)
+            ),
+            h(
+              'div',
+              { className: 'pt-2 border-t border-slate-200/80 text-[11px] font-medium text-slate-700 leading-snug' },
+              m.scope
+            )
+          )
+        )
+      )
+    ),
+
     // SECTION 2: 6 RAW DATA CARDS (Read-Only Verified)
     h(
       'section',
@@ -201,7 +339,7 @@ export function StudioHome({ catalog, filteredKpi, onNavigate, onOpenAiQuick }) 
         h(
           'span',
           { className: 'px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold tabular-nums whitespace-nowrap' },
-          `Tổng cộng: ${fmtInt(totalRaw)} dòng · 50 cột gốc`
+          `Tổng cộng: ${fmtInt(totalRaw)} dòng · ${totalRawCols} cột gốc`
         )
       ),
 
@@ -219,7 +357,7 @@ export function StudioHome({ catalog, filteredKpi, onNavigate, onOpenAiQuick }) 
               'div',
               { className: 'flex items-start justify-between gap-2' },
               h('div', { className: 'font-sans text-sm font-semibold text-slate-800 break-all' }, f.file),
-              h('span', { className: 'px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold whitespace-nowrap shrink-0' }, `${f.cols} cột`)
+              h('span', { className: 'px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums' }, `${f.cols} cột`)
             ),
             h(
               'div',
@@ -274,6 +412,26 @@ export function StudioHome({ catalog, filteredKpi, onNavigate, onOpenAiQuick }) 
             h('div', { className: 'text-xs text-slate-600 mt-0.5 truncate' }, lbl)
           )
         )
+      )
+    ),
+
+    // Academic Simulation Disclaimer (Required by DA301 – Đề 05)
+    h(
+      'div',
+      {
+        className:
+          'rounded-2xl px-4 py-3 bg-slate-50 border border-slate-200/90 text-xs text-slate-600 leading-relaxed flex items-start gap-2.5',
+      },
+      h(
+        'span',
+        { className: 'px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-700 font-semibold text-[11px] whitespace-nowrap shrink-0 mt-0.5' },
+        'Lưu ý học tập'
+      ),
+      h(
+        'p',
+        null,
+        h('strong', { className: 'font-semibold text-slate-800' }, 'Lưu ý học tập (DA301 – Đề 05): '),
+        'Đây là tình huống mô phỏng phục vụ học tập. Toàn bộ dữ liệu và nhân vật là giả định, không phản ánh số liệu hay nhận định chính thức về Be Group.'
       )
     )
   );

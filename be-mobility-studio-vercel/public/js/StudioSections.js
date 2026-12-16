@@ -2020,7 +2020,7 @@ export function SectionH({ catalog }) {
         ['/docs-assets/BG9_Bao_cao_tong_hop_va_De_xuat.md', 'BG9_Bao_cao_tong_hop_va_De_xuat.md', 'Báo cáo Tổng hợp BG9', 'Kim tự tháp · 5 Đề xuất · OPEX/ROI', 'bg-[#0F172A] text-[#FFC400] hover:bg-[#1E293B]'],
         ['/slides/BG9_Slide_Thuyet_trinh.pptx', 'BG9_Slide_Thuyet_trinh.pptx', 'Slide Thuyết trình (.pptx)', 'Bộ 7 Slide PowerPoint Chính thức', 'bg-[#FFC400] text-[#0F172A] hover:bg-[#E5B000]'],
         ['/docs-assets/BG8_So_do_luong_xu_ly_va_Mo_phong.md', 'BG8_So_do_luong_xu_ly_va_Mo_phong.md', 'Tài liệu 4 Sơ đồ BG8', '4 Mermaid + Mô phỏng 2 kịch bản thật', 'bg-white text-[#0F172A] border border-slate-300 hover:bg-slate-50'],
-        ['/docs-assets/BG10_Nhat_ky_AI.md', 'BG10_Nhat_ky_AI.md', 'Nhật ký AI BG10', 'Đủ 21 mục Bước 0–8 & Phân công nhóm', 'bg-white text-[#0F172A] border border-slate-300 hover:bg-slate-50'],
+        ['/docs-assets/BG10_Nhat_ky_AI.md', 'BG10_Nhat_ky_AI.md', 'Nhật ký AI BG10', '5 thành viên (100%) · 21 mục Nhật ký AI', 'bg-white text-[#0F172A] border border-slate-300 hover:bg-slate-50'],
       ].map(([href, fname, t, s, cls]) =>
         h(
           'a',
@@ -2330,6 +2330,98 @@ export function SectionH({ catalog }) {
           )
         ),
         h('p', { className: 'text-[11px] text-slate-500 leading-relaxed' }, 'Chưa tính khoản tiết kiệm tuyển mới tài xế (+0,35 đến +0,50 tỷ/năm từ ĐX3). Riêng ĐX1 đạt ROI biến đổi 1,41× – 1,69× – 1,98× trên Doanh thu nền Be TP.HCM 72,28 tỷ/năm.')
+      )
+    ),
+
+    // OFFICIAL 5-MEMBER TEAM ASSIGNMENT TABLE (BG10 — Total 100%)
+    h(
+      'div',
+      { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-3' },
+      h(
+        'div',
+        { className: 'flex flex-wrap items-center justify-between gap-2' },
+        h(
+          'div',
+          null,
+          h('h3', { className: 'text-sm font-extrabold text-[#0F172A]' }, 'Bảng phân công 5 Thành viên Nhóm Dự án (BG10 — Mục 1)'),
+          h('p', { className: 'text-xs text-slate-500 mt-0.5' }, 'Đồng bộ 100% với báo cáo BG10_Nhat_ky_AI.md (mỗi thành viên đóng góp 20%, tổng 100%).')
+        ),
+        h(
+          'span',
+          { className: 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold tabular-nums whitespace-nowrap' },
+          '5 thành viên · Tổng 100%'
+        )
+      ),
+      h(
+        'div',
+        { className: 'overflow-x-auto' },
+        h(
+          'table',
+          { className: 'w-full min-w-[780px] font-sans text-sm text-left border-collapse' },
+          h(
+            'thead',
+            { className: 'bg-[#0F172A] text-white' },
+            h(
+              'tr',
+              null,
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-center whitespace-nowrap' }, 'STT'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Họ và tên'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-center whitespace-nowrap' }, 'MSSV'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Vai trò & Nhiệm vụ chính'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold whitespace-nowrap' }, 'Hạng mục phụ trách'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-right whitespace-nowrap' }, 'Đóng góp'),
+              h('th', { className: 'py-2.5 px-3 text-xs font-semibold text-center whitespace-nowrap' }, 'Xác nhận')
+            )
+          ),
+          h(
+            'tbody',
+            { className: 'divide-y divide-slate-100' },
+            (catalog.team_members || [
+              { stt: 1, name: 'Trần Đức Minh', is_leader: true, mssv: '—', role: 'Quản lý dự án & Chiến lược kinh doanh số', scope: 'BG1, BG8, BG9, BG10', share_pct: 20, status: 'Đã xác nhận (M1–M3)' },
+              { stt: 2, name: 'Đào Quỳnh Trang', is_leader: false, mssv: '—', role: 'Kỹ sư Dữ liệu (Data Engineering & QA)', scope: 'BG2, BG3, dữ liệu ngoài', share_pct: 20, status: 'Đã xác nhận (M1–M3)' },
+              { stt: 3, name: 'Trần Khánh An', is_leader: false, mssv: '—', role: 'Chuyên gia Mô hình hóa & AI Agent', scope: 'BG4, BG7, BG5 (Q2, Q4, Q6)', share_pct: 20, status: 'Đã xác nhận (M1–M3)' },
+              { stt: 4, name: 'Đặng Thị Linh Nhi', is_leader: false, mssv: '—', role: 'Chuyên gia Phân tích Chẩn đoán & BI', scope: 'BG5 (Q1, Q3, Q5, Q7, Q8) & Dashboard BG6', share_pct: 20, status: 'Đã xác nhận (M1–M3)' },
+              { stt: 5, name: 'Nguyễn Bảo Ngọc', is_leader: false, mssv: '—', role: 'Thiết kế Trực quan hóa, Sơ đồ quy trình & Thuyết trình', scope: 'BG6, BG8, BG9 Slide & kiểm định nội dung', share_pct: 20, status: 'Đã xác nhận (M1–M3)' },
+            ]).map((m) =>
+              h(
+                'tr',
+                { key: m.name, className: m.is_leader ? 'bg-amber-50/70' : 'hover:bg-slate-50' },
+                h('td', { className: 'py-2.5 px-3 text-center text-sm font-medium text-slate-600 tabular-nums whitespace-nowrap' }, m.stt),
+                h(
+                  'td',
+                  { className: 'py-2.5 px-3 text-sm font-medium text-slate-800 whitespace-nowrap' },
+                  m.name,
+                  m.is_leader &&
+                    h(
+                      'span',
+                      { className: 'ml-2 px-2 py-0.5 rounded-full bg-[#0F172A] text-[#FFC400] text-[10.5px] font-semibold whitespace-nowrap' },
+                      'Nhóm trưởng'
+                    )
+                ),
+                h('td', { className: 'py-2.5 px-3 text-center text-sm font-normal text-slate-500 whitespace-nowrap' }, m.mssv || '—'),
+                h('td', { className: 'py-2.5 px-3 text-sm font-normal text-slate-700 leading-relaxed' }, m.role),
+                h('td', { className: 'py-2.5 px-3 text-sm font-normal text-slate-600 whitespace-nowrap' }, m.scope),
+                h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold text-[#0F172A] tabular-nums whitespace-nowrap' }, `${m.share_pct}%`),
+                h(
+                  'td',
+                  { className: 'py-2.5 px-3 text-center whitespace-nowrap' },
+                  h(
+                    'span',
+                    { className: 'inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium whitespace-nowrap' },
+                    m.status || 'Đã xác nhận (M1–M3)'
+                  )
+                )
+              )
+            ),
+            h(
+              'tr',
+              { className: 'bg-slate-50 border-t border-slate-200' },
+              h('td', { colSpan: 5, className: 'py-2.5 px-3 text-sm font-semibold text-[#0F172A]' }, 'Tổng cộng (5 thành viên chính thức)'),
+              h('td', { className: 'py-2.5 px-3 text-right text-sm font-semibold text-[#0F172A] tabular-nums whitespace-nowrap' }, '100%'),
+              h('td', { className: 'py-2.5 px-3 text-center text-xs font-medium text-emerald-700 whitespace-nowrap' }, 'Khớp 100%')
+            )
+          )
+        )
       )
     ),
 
