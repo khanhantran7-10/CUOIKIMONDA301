@@ -9,7 +9,7 @@ import {
 } from './metrics.js';
 import { EChartBox } from './EChartBox.js';
 
-const { useEffect, useMemo, useState } = window.React;
+const { useEffect, useMemo, useRef, useState } = window.React;
 
 function ZoomableImageCard({ src, caption }) {
   const [open, setOpen] = useState(false);
@@ -2072,17 +2072,53 @@ function FlowDiagramSvg({ diagramId }) {
 export function SectionH({ catalog }) {
   const [activeDiagram, setActiveDiagram] = useState('d1');
   const slides = catalog?.bg9_slides || [
-    { num: 1, img: '/slides/slide_01.png', title: 'Trang bìa: Khách Đặt Xe, Không Ai Nhận (BE-MOB-DA-05)' },
-    { num: 2, img: '/slides/slide_02.png', title: 'Tổng quan Bài toán & Dữ liệu 2 Năm (BG1–BG3)' },
-    { num: 3, img: '/slides/slide_03.png', title: 'Nguyên nhân Hủy chuyến & Điểm nóng Mưa ngập (Q4, Q5, Q7)' },
-    { num: 4, img: '/slides/slide_04.png', title: 'Giữ chân Tài xế mới & Nghịch lý Simpson (Q6)' },
-    { num: 5, img: '/slides/slide_05.png', title: 'Dự báo 7 Ngày, AI Agent & Chuyển đổi số TO-BE' },
-    { num: 6, img: '/slides/slide_06.png', title: '4 Hành động Ưu tiên & Kế hoạch Pilot A/B (Q8)' },
-    { num: 7, img: '/slides/slide_07.png', title: 'Cảm ơn & Hỏi đáp Phản biện (10 Phút Q&A)' },
+    { num: 1, img: '/slides/slide_01.png', title: 'Trang bìa: Khách Đặt Xe – Không Ai Nhận (DA301 - 05 · Nhóm 01)' },
+    { num: 2, img: '/slides/slide_02.png', title: 'Giới thiệu Tổng quan: Công ty Cổ phần Be Group – Bài toán Doanh nghiệp' },
+    { num: 3, img: '/slides/slide_03.png', title: 'Nguyên nhân Hủy chuyến & Điểm nóng Mưa ngập (ETA & Surge)' },
+    { num: 4, img: '/slides/slide_04.png', title: 'Phân tích Giữ chân Tài xế mới & Nghịch lý Simpson' },
+    { num: 5, img: '/slides/slide_05.png', title: 'Dashboard Phân tích Chuyên sâu (Q5 – Q8)' },
+    { num: 6, img: '/slides/slide_06.png', title: 'Dự báo 7 Ngày, AI Agent Web & Chuyển đổi số theo TO-BE' },
+    { num: 7, img: '/slides/slide_07.png', title: 'Dashboard Mô hình Dự báo Cầu & Khách hủy (BG4)' },
+    { num: 8, img: '/slides/slide_08.png', title: 'Dashboard Bản đồ nhiệt & Dự báo AI 7 Ngày (BG6)' },
+    { num: 9, img: '/slides/slide_09.png', title: '4 Hành động Ưu tiên & Kế hoạch Pilot A/B (Q8)' },
+    { num: 10, img: '/slides/slide_10.png', title: 'Cảm ơn & Hỏi đáp Phản biện (Thank you for Listening · Q&A)' },
   ];
   const [slideIdx, setSlideIdx] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const thumbRefs = useRef([]);
+  const didMountSlideRef = useRef(false);
   const currentSlide = slides[slideIdx] || slides[0];
+
+  // Keyboard navigation (ArrowLeft / ArrowRight whenever Section H is active; ESC closes fullscreen zoom)
+  useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'Escape' && zoomOpen) setZoomOpen(false);
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setSlideIdx((i) => (i + 1) % slides.length);
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setSlideIdx((i) => (i - 1 + slides.length) % slides.length);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomOpen, slides.length]);
+
+  // Smoothly auto-center active thumbnail inside the horizontal filmstrip
+  useEffect(() => {
+    if (!didMountSlideRef.current) {
+      didMountSlideRef.current = true;
+      return;
+    }
+    const el = thumbRefs.current[slideIdx];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [slideIdx]);
 
   const diagramTabs = [
     ['d1', 'Sơ đồ 1 · Data Pipeline'],
@@ -2158,7 +2194,7 @@ export function SectionH({ catalog }) {
       { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 no-print' },
       [
         ['/docs-assets/BG9_Bao_cao_tong_hop_va_De_xuat.md', 'BG9_Bao_cao_tong_hop_va_De_xuat.md', 'Báo cáo Tổng hợp BG9', 'Kim tự tháp · 5 Đề xuất · OPEX/ROI', 'bg-[#0F172A] text-[#FFC400] hover:bg-[#1E293B]'],
-        ['/slides/BG9_Slide_Thuyet_trinh.pptx', 'BG9_Slide_Thuyet_trinh.pptx', 'Slide Thuyết trình (.pptx)', 'Bộ 7 Slide PowerPoint Chính thức', 'bg-[#FFC400] text-[#0F172A] hover:bg-[#E5B000]'],
+        ['/slides/BG9_Slide_Thuyet_trinh.pdf', 'BG9_Slide_Thuyet_trinh.pdf', 'Slide Thuyết trình (.pdf)', 'Bộ 10 Slide Chính thức · Nhóm 01', 'bg-[#FFC400] text-[#0F172A] hover:bg-[#E5B000]'],
         ['/docs-assets/BG8_So_do_luong_xu_ly_va_Mo_phong.md', 'BG8_So_do_luong_xu_ly_va_Mo_phong.md', 'Tài liệu 4 Sơ đồ BG8', '4 Mermaid + Mô phỏng 2 kịch bản thật', 'bg-white text-[#0F172A] border border-slate-300 hover:bg-slate-50'],
         ['/docs-assets/BG10_Nhat_ky_AI.md', 'BG10_Nhat_ky_AI.md', 'Nhật ký AI BG10', '5 thành viên (100%) · 21 mục Nhật ký AI', 'bg-white text-[#0F172A] border border-slate-300 hover:bg-slate-50'],
       ].map(([href, fname, t, s, cls]) =>
@@ -2176,10 +2212,10 @@ export function SectionH({ catalog }) {
       )
     ),
 
-    // INTERACTIVE OFFICIAL 7-SLIDE DECK VIEWER (BG9 PPTX)
+    // INTERACTIVE OFFICIAL 10-SLIDE DECK VIEWER (BG9 PDF)
     h(
       'div',
-      { className: 'bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4' },
+      { className: 'be-card rounded-2xl p-5 border-t-2 border-t-[#FFC400] space-y-4' },
       h(
         'div',
         { className: 'flex flex-wrap items-center justify-between gap-3' },
@@ -2189,8 +2225,8 @@ export function SectionH({ catalog }) {
           h(
             'div',
             { className: 'inline-flex items-center gap-2' },
-            h('span', { className: 'px-2.5 py-0.5 rounded-full bg-[#8B1A2B] text-white text-[10.5px] font-extrabold whitespace-nowrap' }, `Slide ${currentSlide.num} / ${slides.length}`),
-            h('h3', { className: 'text-sm font-extrabold text-[#0F172A]' }, 'Bộ Slide Thuyết trình Chính thức (BG9_Slide_Thuyet_trinh.pptx)')
+            h('span', { className: 'px-2.5 py-0.5 rounded-full bg-[#8B1A2B] text-white text-[10.5px] font-extrabold whitespace-nowrap tabular-nums' }, `Slide ${String(currentSlide.num).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`),
+            h('h3', { className: 'text-sm font-extrabold text-[#0F172A]' }, 'Bộ Slide Thuyết trình Chính thức (BG9_Slide_Thuyet_trinh.pdf · 10 Slides)')
           ),
           h('p', { className: 'text-xs text-slate-500 mt-1' }, currentSlide.title)
         ),
@@ -2220,19 +2256,29 @@ export function SectionH({ catalog }) {
             {
               type: 'button',
               onClick: () => setZoomOpen(true),
-              className: 'px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-[#FFC400] text-xs font-bold whitespace-nowrap',
+              className: 'px-3 py-1.5 rounded-xl glossy-black bg-[#0B1120] text-[#FFC400] text-xs font-bold whitespace-nowrap',
             },
             'Phóng to ⛶'
           ),
           h(
             'a',
             {
-              href: '/slides/BG9_Slide_Thuyet_trinh.pptx',
-              download: 'BG9_Slide_Thuyet_trinh.pptx',
-              className: 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFC400] hover:bg-[#E5B000] text-[#0F172A] text-xs font-extrabold whitespace-nowrap',
+              href: '/slides/BG9_Slide_Thuyet_trinh.pdf',
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              className: 'px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-[#0F172A] text-xs font-bold whitespace-nowrap',
+            },
+            'Mở PDF ↗'
+          ),
+          h(
+            'a',
+            {
+              href: '/slides/BG9_Slide_Thuyet_trinh.pdf',
+              download: 'BG9_Slide_Thuyet_trinh.pdf',
+              className: 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFC400] hover:bg-[#E5B000] text-[#090D16] text-xs font-extrabold whitespace-nowrap',
             },
             h(Icon, { name: 'download', className: 'w-3.5 h-3.5' }),
-            'Tải .pptx'
+            'Tải .pdf'
           )
         )
       ),
@@ -2240,8 +2286,8 @@ export function SectionH({ catalog }) {
         'div',
         {
           onClick: () => setZoomOpen(true),
-          title: 'Nhấp để phóng to toàn màn hình',
-          className: 'relative rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-900 cursor-zoom-in aspect-video max-h-[540px] mx-auto',
+          title: 'Nhấp để phóng to toàn màn hình (hỗ trợ phím ← / → / ESC)',
+          className: 'relative rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-900 cursor-zoom-in aspect-video max-h-[560px] mx-auto',
         },
         h('img', {
           src: currentSlide.img,
@@ -2249,24 +2295,67 @@ export function SectionH({ catalog }) {
           className: 'w-full h-full object-contain bg-white',
         })
       ),
-      // 7-Slide Thumbnail Strip
+      // 1-Row Horizontal Filmstrip with Glossy Obsidian ‹ / › Controls & Auto-Center Active Slide
       h(
         'div',
-        { className: 'grid grid-cols-4 sm:grid-cols-7 gap-2 no-print' },
-        slides.map((sl, idx) =>
-          h(
-            'button',
-            {
-              key: sl.num,
-              type: 'button',
-              onClick: () => setSlideIdx(idx),
-              className: `group rounded-xl overflow-hidden border transition-all text-left bg-white ${
-                idx === slideIdx ? 'border-[#0F172A] ring-2 ring-[#FFC400] shadow-sm' : 'border-slate-200 opacity-75 hover:opacity-100'
-              }`,
-            },
-            h('img', { src: sl.img, alt: `Slide ${sl.num}`, className: 'w-full aspect-video object-cover', loading: 'lazy' }),
-            h('div', { className: `px-1.5 py-1 text-[10px] font-bold text-center tabular-nums ${idx === slideIdx ? 'bg-[#0F172A] text-[#FFC400]' : 'text-slate-600'}` }, `0${sl.num} / 0${slides.length}`)
-          )
+        { className: 'relative flex items-center gap-2 no-print' },
+        h(
+          'button',
+          {
+            type: 'button',
+            'aria-label': 'Slide trước',
+            title: 'Slide trước (Phím ←)',
+            onClick: () => setSlideIdx((i) => (i - 1 + slides.length) % slides.length),
+            className:
+              'w-9 h-9 rounded-full glossy-black bg-[#0B1120] text-[#FFC400] hover:bg-[#1E293B] border border-[#FFC400] shadow-md flex items-center justify-center text-xl leading-none font-bold shrink-0 transition-transform duration-200 hover:scale-105',
+          },
+          '‹'
+        ),
+        h(
+          'div',
+          { className: 'nav-tabs-scroll flex-1 flex flex-nowrap items-center gap-3 overflow-x-auto scroll-smooth py-2 px-1' },
+          slides.map((sl, idx) => {
+            const isActive = idx === slideIdx;
+            return h(
+              'button',
+              {
+                key: sl.num,
+                ref: (el) => {
+                  thumbRefs.current[idx] = el;
+                },
+                type: 'button',
+                onClick: () => setSlideIdx(idx),
+                title: sl.title,
+                className: `shrink-0 w-36 sm:w-44 group rounded-xl overflow-hidden border transition-all duration-200 text-left bg-white ${
+                  isActive
+                    ? 'ring-2 ring-[#FFC400] border-[#FFC400] shadow-md'
+                    : 'border-slate-200 opacity-80 hover:opacity-100 hover:border-slate-300'
+                }`,
+              },
+              h('img', { src: sl.img, alt: `Slide ${sl.num}`, className: 'w-full aspect-video object-cover block', loading: 'lazy' }),
+              h(
+                'div',
+                {
+                  className: `px-2 py-1 text-[10.5px] font-bold text-center tabular-nums whitespace-nowrap ${
+                    isActive ? 'bg-[#0B1120] text-[#FFC400]' : 'bg-slate-50 text-slate-600'
+                  }`,
+                },
+                `${String(sl.num).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`
+              )
+            );
+          })
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            'aria-label': 'Slide tiếp theo',
+            title: 'Slide tiếp theo (Phím →)',
+            onClick: () => setSlideIdx((i) => (i + 1) % slides.length),
+            className:
+              'w-9 h-9 rounded-full glossy-black bg-[#0B1120] text-[#FFC400] hover:bg-[#1E293B] border border-[#FFC400] shadow-md flex items-center justify-center text-xl leading-none font-bold shrink-0 transition-transform duration-200 hover:scale-105',
+          },
+          '›'
         )
       )
     ),
